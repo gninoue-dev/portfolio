@@ -175,6 +175,20 @@ const donnees = {
       statut: 'encours'
     },
     {
+      id: 'stickerbridge',
+      nom: 'StickerBridge',
+      description: {
+        fr: "Application Android qui transfère des packs de stickers entre Telegram et WhatsApp, y compris les stickers animés, et permet d'en créer à partir d'une photo ou d'une vidéo. Bientôt sur le Play Store.",
+        en: 'Android app that moves sticker packs between Telegram and WhatsApp, animated ones included, and lets you create stickers from a photo or a video. Coming soon to the Play Store.'
+      },
+      technos: ['Kotlin', 'FFmpeg', 'API Telegram'],
+      categorie: 'outil',
+      image: '',
+      lienCode: '', // dépôt privé : le code n'est pas exposé
+      lienDemo: '',
+      statut: 'encours'
+    },
+    {
       id: 'ethni-warriors',
       nom: 'Ethni Warriors',
       description: {
