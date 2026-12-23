@@ -92,6 +92,7 @@
               <p class="pro-revele" data-i18n="apropos.p3"></p>
               <ul class="pro-puces pro-revele">
                 <li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="apropos.etudes"></span></li>
+                <li><i class="fa-solid fa-trophy" aria-hidden="true"></i><span data-i18n="apropos.distinction"></span></li>
                 <li><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i><span data-i18n="apropos.objectif"></span></li>
               </ul>
             </div>
@@ -109,17 +110,10 @@
         </div>
       </section>
 
-      <section id="competences" class="pro-section pro-competences" aria-labelledby="titreCompetences">
-        <div class="pro-conteneur">
-          <h2 class="pro-etiquette pro-revele" id="titreCompetences"><span class="pro-num">02.</span> <span data-i18n="competences.titre"></span></h2>
-          <div class="pro-grille-competences" id="proGrilleCompetences"></div>
-        </div>
-      </section>
-
       <section id="projets" class="pro-section pro-projets" aria-labelledby="titreProjets">
         <div class="pro-conteneur">
           <div class="pro-entete-section">
-            <h2 class="pro-etiquette pro-revele" id="titreProjets"><span class="pro-num">03.</span> <span data-i18n="projets.titre"></span></h2>
+            <h2 class="pro-etiquette pro-revele" id="titreProjets"><span class="pro-num">02.</span> <span data-i18n="projets.titre"></span></h2>
             <div class="pro-filtres pro-revele" role="group" data-i18n-aria="projets.filtrer" id="proFiltres"></div>
           </div>
           <div class="pro-grille-projets" id="proGrilleProjets"></div>
@@ -127,6 +121,13 @@
             <a href="${donnees.liens.github}?tab=repositories" target="_blank" rel="noopener" class="bouton-action bouton-secondaire">
               <i class="fa-brands fa-github" aria-hidden="true"></i> <span data-i18n="projets.voir-github"></span></a>
           </p>
+        </div>
+      </section>
+
+      <section id="competences" class="pro-section pro-competences" aria-labelledby="titreCompetences">
+        <div class="pro-conteneur">
+          <h2 class="pro-etiquette pro-revele" id="titreCompetences"><span class="pro-num">03.</span> <span data-i18n="competences.titre"></span></h2>
+          <div class="pro-grille-competences" id="proGrilleCompetences"></div>
         </div>
       </section>
 
@@ -208,21 +209,13 @@
   // ---------- Compétences ----------
   function rendreCompetences() {
     const grille = zoneCourante.querySelector('#proGrilleCompetences');
-    const niveaux = ['debutant', 'intermediaire', 'expert'];
     grille.innerHTML = donnees.competences.map((c, index) => `
-      <article class="pro-carte-competence pro-revele" data-niveau="${c.niveau}" style="--delai:${(index % 4) * 70}ms">
+      <article class="pro-carte-competence pro-revele" style="--delai:${(index % 4) * 70}ms">
         <div class="pro-competence-haut">
           <span class="pro-competence-icone"><i class="${c.icone}" aria-hidden="true"></i></span>
           <span class="pro-competence-categorie">${t(`categorie.${c.categorie}`)}</span>
         </div>
         <h3 class="pro-competence-nom">${c.nom}</h3>
-        <p class="visuellement-cache">${t('competences.niveau')} ${t(`niveau.${c.niveau}`)}</p>
-        <div class="pro-jauge" aria-hidden="true">
-          ${niveaux.map((n, i) => `<span class="${i <= niveaux.indexOf(c.niveau) ? 'rempli' : ''}"></span>`).join('')}
-        </div>
-        <ul class="pro-niveaux" aria-hidden="true">
-          ${niveaux.map(n => `<li class="${n === c.niveau ? 'atteint' : ''}">${t(`niveau.${n}`)}</li>`).join('')}
-        </ul>
       </article>`).join('');
   }
 
@@ -255,6 +248,9 @@
       const lienDemo = projet.lienDemo
         ? `<a href="${projet.lienDemo}" target="_blank" rel="noopener" class="pro-lien-projet pro-lien-demo"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> ${t('projets.demo')}</a>`
         : '';
+      const lienTelechargement = projet.lienTelechargement
+        ? `<a href="${projet.lienTelechargement}" target="_blank" rel="noopener" class="pro-lien-projet pro-lien-demo"><i class="fa-solid fa-download" aria-hidden="true"></i> ${t('projets.telecharger')}</a>`
+        : '';
       return `
         <article class="pro-carte-projet pro-revele${projet.vedette ? ' pro-projet-vedette' : ''}" style="--delai:${(index % 3) * 80}ms; view-transition-name: pro-projet-${projet.id}">
           <div class="pro-projet-image">
@@ -267,7 +263,7 @@
             <h3 class="pro-projet-nom">${tr(projet.nom)}</h3>
             <p class="pro-projet-description">${tr(projet.description)}</p>
             <ul class="pro-projet-technos">${projet.technos.map(x => `<li>${x}</li>`).join('')}</ul>
-            <div class="pro-projet-liens">${lienCode}${lienDemo}</div>
+            <div class="pro-projet-liens">${lienCode}${lienDemo}${lienTelechargement}</div>
           </div>
         </article>`;
     }).join('');

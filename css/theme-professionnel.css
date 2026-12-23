@@ -82,8 +82,8 @@ body[data-theme="professionnel"] ::selection{ background: var(--pro-bleu); color
   padding: var(--pro-espace-section) 28px;
   scroll-margin-top: calc(var(--hauteur-entete) - 20px);
 }
-.pro-apropos, .pro-projets{ background: rgba(10,18,34,0.94); }
-.pro-competences, .pro-contact{ background: rgba(6,11,22,0.9); }
+.pro-apropos, .pro-competences{ background: rgba(10,18,34,0.94); }
+.pro-projets, .pro-contact{ background: rgba(6,11,22,0.9); }
 
 .pro-etiquette{
   display: flex;
@@ -221,7 +221,9 @@ body[data-theme="professionnel"] ::selection{ background: var(--pro-bleu); color
 .pro-langage strong{ color: var(--pro-blanc); font-family: var(--police-code); }
 
 .pro-actions > span{ display: contents; }
-.pro-actions{ display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.pro-actions{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pro-actions .bouton-action{ padding-inline: 18px; }
+.pro-actions .bouton-cv-format{ display: none; }
 .pro-bouton-cv{
   background: transparent;
   color: var(--pro-bleu-clair);
@@ -575,34 +577,6 @@ body[data-theme="professionnel"] ::selection{ background: var(--pro-bleu); color
   color: var(--pro-blanc);
   margin: 0 0 14px;
 }
-.pro-jauge{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-  margin-bottom: 10px;
-}
-.pro-jauge span{
-  height: 6px;
-  border-radius: 3px;
-  background: var(--pro-bordure);
-  transform-origin: left;
-}
-.pro-jauge span.rempli{ background: var(--pro-bleu-clair); }
-.pro-revele .pro-jauge span.rempli{ transform: scaleX(0); transition: transform .6s var(--transition); }
-.pro-revele.visible .pro-jauge span.rempli{ transform: scaleX(1); }
-.pro-revele.visible .pro-jauge span.rempli:nth-child(2){ transition-delay: .15s; }
-.pro-revele.visible .pro-jauge span.rempli:nth-child(3){ transition-delay: .3s; }
-
-.pro-niveaux{
-  list-style: none;
-  margin: 0; padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-  font-size: 0.68rem;
-  color: #8494B4;
-}
-.pro-niveaux li.atteint{ color: var(--pro-bleu-clair); font-weight: 700; }
 
 @media (max-width: 1024px){ .pro-grille-competences{ grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px){ .pro-grille-competences{ grid-template-columns: repeat(2, 1fr); gap: 14px; } }

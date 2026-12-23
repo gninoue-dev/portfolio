@@ -52,7 +52,7 @@ function tr(valeur) {
 
 // Années d'expérience calculées depuis l'année de début (donnees.js)
 function anneesExperience() {
-  return Math.max(1, new Date().getFullYear() - donnees.profil.anneeDebut);
+  return Math.max(3, new Date().getFullYear() - donnees.profil.anneeDebut);
 }
 
 // Liste de valeurs (textes ou objets { fr, en }) dans la langue courante

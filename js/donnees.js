@@ -12,8 +12,8 @@ const donnees = {
     prenom: 'Jean-Marc',
     pseudo: 'Dev Gninoue',
     pseudoJeu: 'OZEN', // pseudo en jeu et en montage vidéo
-    photo: 'res/photo-profil-720.jpg',
-    photoWebp: 'res/photo-profil-720.webp',
+    photo: 'res/photo-pro-720.jpg',
+    photoWebp: 'res/photo-pro-720.webp',
     langageFavori: 'C++',
     // Les années d'expérience se calculent depuis cette année de début
     anneeDebut: 2024,
@@ -52,7 +52,7 @@ const donnees = {
     // ---------- CV ----------
     // Déposer le PDF dans res/ puis écrire : cv: 'res/cv-gninoue-jean-marc.pdf'
     // Le bouton passe alors de "Demander mon CV" à "Télécharger mon CV" partout.
-    cv: '',
+    cv: 'res/cv-gninoue-jean-marc.pdf',
     // Point d'accès du formulaire de contact (FormSubmit, en AJAX)
     formulaire: 'https://formsubmit.co/ajax/Devgninoue@gmail.com'
   },
@@ -61,25 +61,29 @@ const donnees = {
   // Une ligne suffit : elle apparaît dans les 3 thèmes (et devient une
   // orbe de plus dans le jeu). Icônes : https://fontawesome.com/search?o=r&m=free
   // categorie : web | logiciel | jeu | creation | outil
-  // niveau : debutant | intermediaire | expert
   competences: [
-    { nom: 'HTML', icone: 'fa-brands fa-html5', niveau: 'expert', categorie: 'web' },
-    { nom: 'CSS', icone: 'fa-brands fa-css3-alt', niveau: 'intermediaire', categorie: 'web' },
-    { nom: 'JavaScript', icone: 'fa-brands fa-js', niveau: 'intermediaire', categorie: 'web' },
-    { nom: 'React', icone: 'fa-brands fa-react', niveau: 'debutant', categorie: 'web' },
-    { nom: 'PHP', icone: 'fa-brands fa-php', niveau: 'debutant', categorie: 'web' },
-    { nom: 'Laravel', icone: 'fa-brands fa-laravel', niveau: 'debutant', categorie: 'web' },
-    { nom: 'MySQL / SQL', icone: 'fa-solid fa-database', niveau: 'intermediaire', categorie: 'web' },
-    { nom: 'C', icone: 'fa-solid fa-code', niveau: 'intermediaire', categorie: 'logiciel' },
-    { nom: 'C++', icone: 'fa-solid fa-code', niveau: 'intermediaire', categorie: 'logiciel' },
-    { nom: 'Python', icone: 'fa-brands fa-python', niveau: 'debutant', categorie: 'logiciel' },
-    { nom: 'Kotlin', icone: 'fa-solid fa-mobile-screen-button', niveau: 'debutant', categorie: 'logiciel' },
-    { nom: 'GDScript', icone: 'fa-solid fa-gamepad', niveau: 'debutant', categorie: 'jeu' },
-    { nom: 'Blender', icone: 'fa-solid fa-cube', niveau: 'debutant', categorie: 'jeu' },
-    { nom: 'After Effects', icone: 'fa-solid fa-film', niveau: 'intermediaire', categorie: 'creation' },
-    { nom: 'Photoshop', icone: 'fa-solid fa-image', niveau: 'intermediaire', categorie: 'creation' },
-    { nom: 'Figma', icone: 'fa-brands fa-figma', niveau: 'intermediaire', categorie: 'creation' },
-    { nom: 'Git / GitHub', icone: 'fa-brands fa-github', niveau: 'intermediaire', categorie: 'outil' }
+    { nom: 'HTML', icone: 'fa-brands fa-html5', categorie: 'web' },
+    { nom: 'CSS', icone: 'fa-brands fa-css3-alt', categorie: 'web' },
+    { nom: 'JavaScript', icone: 'fa-brands fa-js', categorie: 'web' },
+    { nom: 'React', icone: 'fa-brands fa-react', categorie: 'web' },
+    { nom: 'PHP', icone: 'fa-brands fa-php', categorie: 'web' },
+    { nom: 'Laravel', icone: 'fa-brands fa-laravel', categorie: 'web' },
+    { nom: 'Java', icone: 'fa-brands fa-java', categorie: 'web' },
+    { nom: 'Spring Boot', icone: 'fa-solid fa-leaf', categorie: 'web' },
+    { nom: 'RabbitMQ', icone: 'fa-solid fa-envelopes-bulk', categorie: 'web' },
+    { nom: 'MySQL / SQL', icone: 'fa-solid fa-database', categorie: 'web' },
+    { nom: 'PostgreSQL', icone: 'fa-solid fa-database', categorie: 'web' },
+    { nom: 'C', icone: 'fa-solid fa-code', categorie: 'logiciel' },
+    { nom: 'C++', icone: 'fa-solid fa-code', categorie: 'logiciel' },
+    { nom: 'Python', icone: 'fa-brands fa-python', categorie: 'logiciel' },
+    { nom: 'Kotlin', icone: 'fa-solid fa-mobile-screen-button', categorie: 'logiciel' },
+    { nom: 'Dart (notions)', icone: 'fa-solid fa-mobile-screen-button', categorie: 'logiciel' },
+    { nom: 'GDScript', icone: 'fa-solid fa-gamepad', categorie: 'jeu' },
+    { nom: 'Blender', icone: 'fa-solid fa-cube', categorie: 'jeu' },
+    { nom: 'After Effects', icone: 'fa-solid fa-film', categorie: 'creation' },
+    { nom: 'Photoshop', icone: 'fa-solid fa-image', categorie: 'creation' },
+    { nom: 'Figma', icone: 'fa-brands fa-figma', categorie: 'creation' },
+    { nom: 'Git / GitHub', icone: 'fa-brands fa-github', categorie: 'outil' }
   ],
 
   // statut : termine | encours
@@ -87,23 +91,9 @@ const donnees = {
   // nom : texte simple ou { fr, en }
   // codeBientot : true si le code sera publié plus tard (au lieu de "Code privé")
   // vedette : true pour le projet phare (affiché en premier, avec un badge)
+  // lienTelechargement : page de téléchargement du logiciel (facultatif)
   // image : '' tant que la capture n'est pas fournie (RESSOURCES.md)
   projets: [
-    {
-      id: 'projet-web',
-      nom: { fr: 'Projet web de fin de module', en: 'End-of-module web project' },
-      description: {
-        fr: 'Mon projet phare : le projet de fin de module de développement web et mobile, en licence 2.',
-        en: 'My flagship project: the end-of-module web and mobile development project, second year of bachelor.'
-      },
-      technos: ['JavaScript'],
-      categorie: 'web',
-      image: '', // capture : 'res/projets/projet-web.webp'
-      lienCode: 'https://github.com/gninoue-dev/projet_web_fin_module',
-      lienDemo: '',
-      statut: 'encours',
-      vedette: true
-    },
     {
       id: 'worldnime2d',
       nom: 'Worldnime2D',
@@ -113,10 +103,12 @@ const donnees = {
       },
       technos: ['JavaScript', 'Electron', 'PixiJS'],
       categorie: 'outil',
-      image: '',
+      image: 'res/projets/worldnime2d.webp',
       lienCode: 'https://github.com/gninoue-dev/Worldnime2D',
       lienDemo: '',
-      statut: 'encours'
+      lienTelechargement: 'https://github.com/gninoue-dev/Worldnime2D/releases/tag/v0.8.0',
+      statut: 'termine',
+      vedette: true
     },
     {
       id: 'chap-chap',
@@ -141,7 +133,7 @@ const donnees = {
       },
       technos: ['Python', 'FastAPI', 'React', 'WebSocket', 'After Effects'],
       categorie: 'ia',
-      image: '', // capture : 'res/projets/editsensei.webp'
+      image: 'res/projets/editsensei.webp',
       lienCode: 'https://github.com/gninoue-dev/EditSensei_AI',
       lienDemo: '',
       statut: 'encours'
@@ -155,10 +147,38 @@ const donnees = {
       },
       technos: ['Laravel', 'PHP', 'Tailwind CSS', 'SQLite'],
       categorie: 'web',
-      image: '',
+      image: 'res/projets/tontina.webp',
       lienCode: 'https://github.com/gninoue-dev/tontina',
       lienDemo: '',
-      statut: 'encours'
+      statut: 'termine'
+    },
+    {
+      id: 'microservices',
+      nom: { fr: 'Plateforme e-commerce en microservices', en: 'Microservices e-commerce platform' },
+      description: {
+        fr: "Projet universitaire mené en équipe : j'ai développé les services stock et notification, reliés au service commande par des messages RabbitMQ.",
+        en: 'University team project: I developed the stock and notification services, connected to the order service through RabbitMQ messages.'
+      },
+      technos: ['Java', 'Spring Boot', 'RabbitMQ'],
+      categorie: 'web',
+      image: '',
+      lienCode: '', // dépôt privé de l'équipe
+      lienDemo: '',
+      statut: 'termine'
+    },
+    {
+      id: 'lasespada',
+      nom: 'Lasespada',
+      description: {
+        fr: "Détection de fraude à l'assurance, réalisée en équipe et en 2 jours : 2e place à un hackathon universitaire. J'ai développé le back-end.",
+        en: 'Insurance fraud detection, built as a team in 2 days: 2nd place at a university hackathon. I developed the back end.'
+      },
+      technos: ['PHP', 'MySQL'],
+      categorie: 'web',
+      image: 'res/projets/lasespada.webp',
+      lienCode: 'https://github.com/gninoue-dev/lasespada',
+      lienDemo: '',
+      statut: 'termine'
     },
     {
       id: 'djoman',
@@ -169,7 +189,7 @@ const donnees = {
       },
       technos: ['Kotlin', 'Jetpack Compose', 'Room'],
       categorie: 'outil',
-      image: '',
+      image: 'res/projets/djoman.webp',
       lienCode: 'https://github.com/gninoue-dev/FocusFlow',
       lienDemo: '',
       statut: 'encours'
@@ -211,7 +231,7 @@ const donnees = {
       },
       technos: ['Godot 4', 'GDScript', 'Blender'],
       categorie: 'jeu',
-      image: '', // capture : 'res/projets/zaomon.webp'
+      image: 'res/projets/zaomon.webp',
       lienCode: 'https://github.com/gninoue-dev/ZAOMON',
       lienDemo: '',
       statut: 'encours'
@@ -220,12 +240,12 @@ const donnees = {
       id: 'bot-trading',
       nom: { fr: 'Bot de trading', en: 'Trading bot' },
       description: {
-        fr: "Robot de trading en Python sur l'or (XAUUSD) pour MetaTrader 5 : cassure de canal Donchian en H4 avec filtre de tendance, validée en walk-forward, et gestion stricte du risque.",
-        en: 'Python trading bot for gold (XAUUSD) on MetaTrader 5: H4 Donchian channel breakout with a trend filter, walk-forward validated, with strict risk management.'
+        fr: "Agent de trading en Python : une IA au choix (Claude, DeepSeek…) analyse devises, or, indices et cryptos, puis décide. Des freins codés limitent les pertes. Compte simulé ou MetaTrader 5, en cours d'essai.",
+        en: 'Python trading agent: an AI of your choice (Claude, DeepSeek…) analyses currencies, gold, indices and crypto, then decides. Hard-coded limits cap losses. Simulated or MetaTrader 5 account, still being tested.'
       },
       technos: ['Python', 'MetaTrader 5'],
       categorie: 'outil',
-      image: '', // capture : 'res/projets/bot-trading.webp'
+      image: 'res/projets/bot-trading.webp',
       lienCode: 'https://github.com/gninoue-dev/Bot_trading',
       lienDemo: '',
       statut: 'encours'
@@ -239,10 +259,11 @@ const donnees = {
       },
       technos: ['C', 'Python', 'PySide6', 'mpv', 'FFmpeg'],
       categorie: 'outil',
-      image: '',
+      image: 'res/projets/fond-vivant.webp',
       lienCode: 'https://github.com/gninoue-dev/fond-vivant',
       lienDemo: '',
-      statut: 'encours'
+      lienTelechargement: 'https://github.com/gninoue-dev/fond-vivant/releases/latest',
+      statut: 'termine'
     },
     {
       id: 'biblio-code',
@@ -256,34 +277,33 @@ const donnees = {
       image: 'res/projets/biblio-code.webp',
       lienCode: 'https://github.com/gninoue-dev/biblio-code',
       lienDemo: 'https://gninoue-dev.github.io/biblio-code/demo/',
-      statut: 'encours'
+      statut: 'termine'
     },
     {
       id: 'examsecure',
       nom: 'ExamSecure',
       description: {
-        fr: "Plateforme anti-triche pour examens en ligne, avec reconnaissance faciale par webcam et backend PHP/PDO.",
-        en: 'Anti-cheating platform for online exams, with webcam facial recognition and a PHP/PDO backend.'
+        fr: "Mon projet web de fin de module en licence 2, réalisé en équipe avec Isaac, qui a créé les pages. Plateforme d'examens en ligne surveillés : création des sujets, temps limité, correction, notes et suivi des candidats en direct. Le visage est vérifié dans le navigateur, sans envoyer d'image.",
+        en: 'My end-of-module web project, second year of bachelor, made as a team with Isaac, who built the pages. Supervised online exams: question editor, time limit, grading, results and live monitoring of candidates. The face check runs in the browser, no image is sent.'
       },
       technos: ['PHP', 'MySQL', 'JavaScript'],
       categorie: 'web',
-      image: '', // capture : 'res/projets/examsecure.webp'
-      lienCode: 'https://github.com/gninoue-dev/projetweb',
+      image: 'res/projets/examsecure.webp',
+      lienCode: 'https://github.com/gninoue-dev/projet_web_fin_module',
       lienDemo: '',
-      statut: 'encours'
+      statut: 'termine'
     },
     {
       id: 'prad1',
       nom: 'TP PRAD 1',
       description: {
-        fr: "Jeu de devinette client-serveur, des sockets TCP en Python jusqu'à un serveur C++ avec un WebSocket écrit à la main.",
-        en: 'Client-server guessing game, from Python TCP sockets to a C++ server with a hand-written WebSocket.'
+        fr: "Jeu de devinette client-serveur, réalisé en binôme avec Samouka Emmanuel : sockets TCP en Python et en C++, puis un serveur C++ multijoueur avec un WebSocket écrit à la main.",
+        en: 'Client-server guessing game, made in a pair with Samouka Emmanuel: TCP sockets in Python and C++, then a multiplayer C++ server with a hand-written WebSocket.'
       },
       technos: ['Python', 'C++', 'WebSocket'],
       categorie: 'outil',
-      image: '', // capture : 'res/projets/prad1.webp'
-      lienCode: '', // encore en local : mettre l'URL GitHub ici une fois publié
-      codeBientot: true,
+      image: 'res/projets/prad1.webp',
+      lienCode: 'https://github.com/gninoue-dev/tp-prad',
       lienDemo: '',
       statut: 'termine'
     },
@@ -303,10 +323,10 @@ const donnees = {
     },
     {
       id: 'gamerpg',
-      nom: 'GameRpg',
+      nom: 'Donjon RPG',
       description: {
-        fr: 'Mini jeu de survie en JavaScript, jouable dans le navigateur.',
-        en: 'Small survival game in JavaScript, playable in the browser.'
+        fr: "Jeu de donjon en JavaScript : 10 étages, des niveaux, de l'équipement et deux boss, jouable dans le navigateur.",
+        en: 'Dungeon game in JavaScript: 10 floors, levels, gear and two bosses, playable in the browser.'
       },
       technos: ['JavaScript', 'Canvas'],
       categorie: 'jeu',

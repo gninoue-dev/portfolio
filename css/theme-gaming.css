@@ -758,10 +758,6 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 .jeu-lecture-categorie li{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .jeu-lecture-competence{ font-size: 1.05rem; color: var(--jeu-texte); }
 .jeu-lecture-competence i{ width: 22px; color: var(--jeu-or); }
-.jeu-niveau{ display: inline-flex; align-items: center; gap: 3px; }
-.jeu-niveau > span:not(.jeu-niveau-texte){ width: 14px; height: 10px; background: #2e2766; }
-.jeu-niveau > span.plein{ background: var(--jeu-vert); box-shadow: inset 0 -2px 0 #3bb97e; }
-.jeu-niveau-texte{ margin-left: 8px; font-size: .9rem; color: var(--jeu-texte-doux); min-width: 92px; }
 .jeu-lecture-projets{ display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
 .jeu-carte-projet{
   display: flex;

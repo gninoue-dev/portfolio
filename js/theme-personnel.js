@@ -19,7 +19,6 @@
   };
   // Mot décoratif en katakana par catégorie de projet (lecture du mot anglais)
   const KATAKANA_CATEGORIES = { jeu: 'ゲーム', web: 'ウェブ', ia: 'エーアイ', outil: 'ツール' };
-  const NIVEAUX = { debutant: 1, intermediaire: 2, expert: 3 };
 
   let zone = null;
   let categorieCompetences = 'tout';
@@ -62,6 +61,7 @@
       ['perso.fiche-pseudo', t('perso.fiche-pseudo-valeur')],
       ['perso.fiche-classe', t('profil.role-court')],
       ['perso.fiche-niveau', t('apropos.etudes')],
+      ['perso.fiche-distinction', t('apropos.distinction')],
       ['perso.fiche-origine', reserve(p.ville)],
       ['perso.fiche-arme', echapperHtml(p.langageFavori)],
       ['perso.fiche-quete', t('apropos.objectif')],
@@ -151,10 +151,24 @@
         </div>
       </section>
 
-      <!-- CHAPITRE 2 : COMPÉTENCES -->
-      <section id="competences" class="perso-chapitre perso-nuit" aria-labelledby="persoCompetences">
+      <!-- CHAPITRE 2 : PROJETS -->
+      <section id="projets" class="perso-chapitre perso-nuit" aria-labelledby="persoProjets">
         <header class="perso-entete-chapitre perso-anime">
           <span class="perso-numero-chapitre">02</span>
+          <div>
+            <p class="perso-etiquette-chapitre" data-i18n="perso.chapitre"></p>
+            <h2 id="persoProjets" data-i18n="projets.titre"></h2>
+          </div>
+          <span class="perso-kanji-titre" aria-hidden="true">作品</span>
+        </header>
+        <p class="perso-intro-chapitre perso-anime" data-i18n="perso.intro-volumes"></p>
+        <div class="perso-etagere" id="persoEtagere"></div>
+      </section>
+
+      <!-- CHAPITRE 3 : COMPÉTENCES -->
+      <section id="competences" class="perso-chapitre perso-papier" aria-labelledby="persoCompetences">
+        <header class="perso-entete-chapitre perso-anime">
+          <span class="perso-numero-chapitre">03</span>
           <div>
             <p class="perso-etiquette-chapitre" data-i18n="perso.chapitre"></p>
             <h2 id="persoCompetences" data-i18n="competences.titre"></h2>
@@ -166,22 +180,7 @@
           <div class="perso-terminal-barre" aria-hidden="true"><span></span><span></span><span></span><em>skills.exe</em></div>
           <div class="perso-onglets" role="group" data-i18n-aria="perso.filtrer-competences" id="persoOnglets"></div>
           <ul class="perso-liste-competences" id="persoCompetencesListe"></ul>
-          <p class="perso-legende"><span data-i18n="perso.legende"></span></p>
         </div>
-      </section>
-
-      <!-- CHAPITRE 3 : PROJETS -->
-      <section id="projets" class="perso-chapitre perso-papier" aria-labelledby="persoProjets">
-        <header class="perso-entete-chapitre perso-anime">
-          <span class="perso-numero-chapitre">03</span>
-          <div>
-            <p class="perso-etiquette-chapitre" data-i18n="perso.chapitre"></p>
-            <h2 id="persoProjets" data-i18n="projets.titre"></h2>
-          </div>
-          <span class="perso-kanji-titre" aria-hidden="true">作品</span>
-        </header>
-        <p class="perso-intro-chapitre perso-anime" data-i18n="perso.intro-volumes"></p>
-        <div class="perso-etagere" id="persoEtagere"></div>
       </section>
 
       <!-- CHAPITRE 4 : CONTACT -->
@@ -237,7 +236,7 @@
   }
 
   // ============================================
-  // Compétences : "jauge de puissance" façon jeu de combat
+  // Compétences : liste filtrable par catégorie
   // ============================================
   function rendreOnglets() {
     const categories = ['tout', ...new Set(donnees.competences.map(c => c.categorie))];
@@ -252,10 +251,6 @@
     $('#persoCompetencesListe').innerHTML = liste.map((c, i) => `
       <li class="perso-competence" style="--i:${i}">
         <span class="perso-competence-nom"><i class="${c.icone}" aria-hidden="true"></i> ${c.nom}</span>
-        <span class="perso-jauge" aria-hidden="true">
-          ${Array.from({ length: 9 }, (_, k) => `<span class="${k < NIVEAUX[c.niveau] * 3 ? 'plein' : ''}"></span>`).join('')}
-        </span>
-        <span class="perso-competence-niveau">${t(`niveau.${c.niveau}`)}</span>
       </li>`).join('');
   }
 
@@ -271,6 +266,9 @@
           : `<span class="perso-lien-volume perso-lien-inactif"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${t(projet.codeBientot ? 'projets.code-bientot' : 'projets.code-prive')}</span>`,
         projet.lienDemo
           ? `<a href="${projet.lienDemo}" target="_blank" rel="noopener" class="perso-lien-volume"><i class="fa-solid fa-play" aria-hidden="true"></i> ${t('projets.demo')}</a>`
+          : '',
+        projet.lienTelechargement
+          ? `<a class="perso-lien-volume" href="${projet.lienTelechargement}" target="_blank" rel="noopener"><i class="fa-solid fa-download" aria-hidden="true"></i> ${t('projets.telecharger')}</a>`
           : ''
       ].join('');
       return `
@@ -279,7 +277,7 @@
             <span class="perso-volume-numero">VOL.${numero}</span>
             <span class="perso-volume-katakana">${KATAKANA_CATEGORIES[projet.categorie] || ''}</span>
             <i class="${ICONES_CATEGORIES[projet.categorie]} perso-volume-icone"></i>
-            <span class="perso-volume-titre-couverture">${echapperHtml(tr(projet.nom))}</span>
+            <span class="perso-volume-titre-couverture${tr(projet.nom).length > 18 ? ' perso-titre-long' : ''}">${echapperHtml(tr(projet.nom))}</span>
           </div>
           <div class="perso-volume-contenu">
             <p class="perso-volume-meta">

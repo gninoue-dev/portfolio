@@ -360,6 +360,9 @@
         : `<span class="jeu-bouton jeu-bouton-inactif"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${t(projet.codeBientot ? 'projets.code-bientot' : 'projets.code-prive')}</span>`,
       projet.lienDemo
         ? `<a class="jeu-bouton" href="${projet.lienDemo}" target="_blank" rel="noopener"><i class="fa-solid fa-play" aria-hidden="true"></i> ${t('projets.demo')}</a>`
+        : '',
+      projet.lienTelechargement
+        ? `<a class="jeu-bouton" href="${projet.lienTelechargement}" target="_blank" rel="noopener"><i class="fa-solid fa-download" aria-hidden="true"></i> ${t('projets.telecharger')}</a>`
         : ''
     ].join('');
   }
@@ -488,7 +491,6 @@
   function rendreLecture() {
     const p = donnees.profil;
     const categories = [...new Set(donnees.competences.map(c => c.categorie))];
-    const niveaux = ['debutant', 'intermediaire', 'expert'];
     $('#jeuLectureContenu').innerHTML = `
       <header class="jeu-lecture-entete">
         <picture>
@@ -512,27 +514,9 @@
         <p>${t('apropos.p3')}</p>
         <ul class="jeu-lecture-puces">
           <li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> ${t('apropos.etudes')}</li>
+          <li><i class="fa-solid fa-trophy" aria-hidden="true"></i> ${t('apropos.distinction')}</li>
           <li><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> ${t('apropos.objectif')}</li>
         </ul>
-      </section>
-
-      <section id="competences" class="jeu-lecture-section" aria-labelledby="jeuLectCompetences">
-        <h2 id="jeuLectCompetences"><i class="fa-solid fa-gem" aria-hidden="true"></i> ${t('competences.titre')}</h2>
-        <div class="jeu-lecture-categories">
-          ${categories.map(cat => `
-            <div class="jeu-lecture-categorie">
-              <h3><i class="${ICONES_CATEGORIES[cat]}" aria-hidden="true"></i> ${t(`categorie.${cat}`)}</h3>
-              <ul>${donnees.competences.filter(c => c.categorie === cat).map(c => `
-                <li>
-                  <span class="jeu-lecture-competence"><i class="${c.icone}" aria-hidden="true"></i> ${c.nom}</span>
-                  <span class="jeu-niveau" title="${t(`niveau.${c.niveau}`)}">
-                    ${niveaux.map((n, i) => `<span class="${i <= niveaux.indexOf(c.niveau) ? 'plein' : ''}"></span>`).join('')}
-                    <span class="jeu-niveau-texte">${t(`niveau.${c.niveau}`)}</span>
-                  </span>
-                </li>`).join('')}
-              </ul>
-            </div>`).join('')}
-        </div>
       </section>
 
       <section id="projets" class="jeu-lecture-section" aria-labelledby="jeuLectProjets">
@@ -550,6 +534,21 @@
               <ul class="jeu-technos">${projet.technos.map(x => `<li>${x}</li>`).join('')}</ul>
               <div class="jeu-carte-liens">${liensProjet(projet)}</div>
             </article>`).join('')}
+        </div>
+      </section>
+
+      <section id="competences" class="jeu-lecture-section" aria-labelledby="jeuLectCompetences">
+        <h2 id="jeuLectCompetences"><i class="fa-solid fa-gem" aria-hidden="true"></i> ${t('competences.titre')}</h2>
+        <div class="jeu-lecture-categories">
+          ${categories.map(cat => `
+            <div class="jeu-lecture-categorie">
+              <h3><i class="${ICONES_CATEGORIES[cat]}" aria-hidden="true"></i> ${t(`categorie.${cat}`)}</h3>
+              <ul>${donnees.competences.filter(c => c.categorie === cat).map(c => `
+                <li>
+                  <span class="jeu-lecture-competence"><i class="${c.icone}" aria-hidden="true"></i> ${c.nom}</span>
+                </li>`).join('')}
+              </ul>
+            </div>`).join('')}
         </div>
       </section>
 

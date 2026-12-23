@@ -632,7 +632,6 @@
       for (let i = 0; i < (this.mouvementReduit ? 6 : 18); i++) this.emettre(orbe.x, orbe.y - 8, 'etincelle', '138,255,193');
       this.ui.toast(t('jeu.orbe-obtenue', {
         nom: competence.nom,
-        niveau: t(`niveau.${competence.niveau}`),
         n: this.etat.orbes.size,
         total: this.monde.orbes.length
       }), 'orbe');
