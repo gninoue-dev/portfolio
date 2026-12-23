@@ -240,11 +240,11 @@ const donnees = {
       id: 'bot-trading',
       nom: { fr: 'Bot de trading', en: 'Trading bot' },
       description: {
-        fr: "Agent de trading en Python : une IA au choix (Claude, DeepSeek…) analyse devises, or, indices et cryptos, puis décide. Des freins codés limitent les pertes. Compte simulé ou MetaTrader 5, en cours d'essai.",
-        en: 'Python trading agent: an AI of your choice (Claude, DeepSeek…) analyses currencies, gold, indices and crypto, then decides. Hard-coded limits cap losses. Simulated or MetaTrader 5 account, still being tested.'
+        fr: "Une IA au choix (Claude, DeepSeek…) suit un plan de trading fixe sur l'or, les indices et les cryptos, sans clé API. Le plan est rejoué sur les prix réels depuis 2006, frais compris, et des freins codés limitent les pertes. Interface animée, compte fictif dès 50 $. Reste à l'essayer sur un vrai MetaTrader 5.",
+        en: 'An AI of your choice (Claude, DeepSeek…) follows a fixed trading plan on gold, indices and crypto, with no API key. The plan is replayed on real prices since 2006, fees included, and hard-coded limits cap losses. Animated interface, simulated account from $50. Still to be tried on a real MetaTrader 5.'
       },
-      technos: ['Python', 'MetaTrader 5'],
-      categorie: 'outil',
+      technos: ['Python', 'pandas', 'JavaScript', 'MetaTrader 5'],
+      categorie: 'ia',
       image: 'res/projets/bot-trading.webp',
       lienCode: 'https://github.com/gninoue-dev/Bot_trading',
       lienDemo: '',
