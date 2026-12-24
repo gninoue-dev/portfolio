@@ -5,7 +5,7 @@
   const CDN_GSAP = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/';
   const GSAP = CDN_GSAP + 'gsap.min.js';
   const SCROLL_TRIGGER = CDN_GSAP + 'ScrollTrigger.min.js';
-  // Bonus facultatifs : sans eux, les animations de base restent
+  // en plus si on les a, sinon les animations de base suffisent
   const SPLIT_TEXT = CDN_GSAP + 'SplitText.min.js';
   const SCRAMBLE_TEXT = CDN_GSAP + 'ScrambleTextPlugin.min.js';
   const KATAKANA_BROUILLAGE = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン';
@@ -13,7 +13,7 @@
     jeu: 'fa-solid fa-gamepad', web: 'fa-solid fa-globe', ia: 'fa-solid fa-wand-magic-sparkles', outil: 'fa-solid fa-screwdriver-wrench',
     logiciel: 'fa-solid fa-microchip', creation: 'fa-solid fa-palette'
   };
-  // Mot décoratif en katakana par catégorie de projet (lecture du mot anglais)
+  // un mot en katakana pour décorer chaque type de projet
   const KATAKANA_CATEGORIES = { jeu: 'ゲーム', web: 'ウェブ', ia: 'エーアイ', outil: 'ツール' };
 
   let zone = null;
@@ -30,7 +30,7 @@
   const $ = selecteur => zone.querySelector(selecteur);
   const racine = () => zone.querySelector('.perso-racine');
 
-  // Lignes de vitesse (SVG) façon planche de manga
+  // les lignes de vitesse, comme sur une planche de manga
   function lignesDeVitesse(nombre, graine) {
     let a = graine;
     const alea = () => { a = (a * 9301 + 49297) % 233280; return a / 233280; };
@@ -47,14 +47,14 @@
   }
 
   function reserve(valeur) {
-    // information personnelle non fournie : espace réservé assumé
+    // si une info n'est pas remplie, je mets un texte à la place
     const texte = Array.isArray(valeur) ? listeTraduite(valeur) : tr(valeur);
     return texte
       ? echapperHtml(texte)
       : `<span class="perso-verrou"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${t('perso.a-debloquer')}</span>`;
   }
 
-  // Lignes de la fiche personnage (reconstruites au changement de langue)
+  // les lignes de la fiche, refaites quand on change de langue
   function lignesFiche() {
     const p = donnees.profil;
     return [
@@ -104,7 +104,7 @@
       </div>`).join('');
   }
 
-  // Le gabarit de toute la page
+  // Toute la page
   function gabarit() {
     const p = donnees.profil;
     return `
@@ -275,7 +275,7 @@
     `;
   }
 
-  // Compétences : liste filtrable par catégorie
+  // Les compétences, qu'on peut filtrer
   function rendreOnglets() {
     const categories = ['tout', ...new Set(donnees.competences.map(c => c.categorie))];
     $('#persoOnglets').innerHTML = categories.map(c => `
@@ -292,7 +292,7 @@
       </li>`).join('');
   }
 
-  // Projets : couvertures de volumes de manga
+  // Les projets, comme des couvertures de manga
   function rendreEtagere() {
     $('#persoEtagere').innerHTML = donnees.projets.map((projet, i) => {
       const numero = String(i + 1).padStart(2, '0');
@@ -330,7 +330,7 @@
     }).join('');
   }
 
-  // Terminal qui tape des commandes dans la couverture
+  // Le terminal de la couverture, qui tape tout seul
   function lancerTerminal() {
     const cible = $('#persoTape');
     const commandes = t('perso.commandes').split('|');
@@ -351,7 +351,7 @@
     }, 55);
   }
 
-  // Animations (GSAP si disponible, sinon IntersectionObserver)
+  // Les animations, avec GSAP si on l'a, sinon avec IntersectionObserver
   function animerAvecObservateur() {
     racine().classList.add('perso-avec-observateur');
     observateur = new IntersectionObserver(entrees => {
@@ -503,13 +503,13 @@
     contexteGsap = gsap.context(() => {
       // dans l'ordre de la page, sinon ScrollTrigger calcule mal les positions
       animerFilm();
-      // sous-titre : le texte se « décode » depuis des katakana
+      // le sous-titre se « décode » à partir de katakana
       const sousTitre = zone.querySelector('.perso-sous-titre');
       if (avecBrouillage && sousTitre) {
         gsap.from(sousTitre, { duration: 1.4, delay: .55, ease: 'none', scrambleText: { text: '{original}', chars: KATAKANA_BROUILLAGE, speed: .6 } });
       }
 
-      // titres de chapitre : lettres qui jaillissent d'un masque, comme un panneau qui s'ouvre
+      // les lettres des titres sortent une par une
       if (avecSplit) {
         gsap.utils.toArray('.perso-entete-chapitre h2').forEach(titre => {
           SplitText.create(titre, {
@@ -522,12 +522,12 @@
         });
       }
 
-      // numéros de chapitre : impact façon case de manga
+      // les numéros de chapitre arrivent d'un coup, comme un impact
       gsap.utils.toArray('.perso-numero-chapitre').forEach(numero => {
         gsap.from(numero, { scale: 2.2, rotate: -14, opacity: 0, duration: .45, ease: 'power4.out', scrollTrigger: { trigger: numero, start: 'top 85%', once: true } });
       });
 
-      // couverture : entrée en "coup de poing"
+      // la couverture arrive comme un coup de poing
       gsap.from('.perso-titre .perso-glitch', { x: -80, skewX: -20, opacity: 0, duration: .7, stagger: .12, ease: 'power4.out' });
       gsap.from('.perso-case-photo', { scale: .7, rotate: 6, opacity: 0, duration: .9, ease: 'back.out(1.6)', delay: .15 });
       gsap.from('.perso-bulle-photo', { scale: 0, opacity: 0, duration: .5, ease: 'back.out(2.5)', delay: .9 });
@@ -538,7 +538,7 @@
       animerAttaques();
       animerDefilement();
 
-      // le reste arrive avec un léger angle
+      // le reste arrive un peu penché
       gsap.utils.toArray('.perso-anime:not(.perso-volume)').forEach((el, i) => {
         gsap.fromTo(el, { y: 60, rotate: i % 2 ? 1.5 : -1.5, opacity: 0 }, {
           y: 0, rotate: 0, opacity: 1, duration: .8, ease: 'power3.out',
@@ -557,7 +557,7 @@
     ScrollTrigger.refresh();
   }
 
-  // Inclinaison 3D des volumes au survol (souris uniquement)
+  // les volumes se penchent vers la souris
   function brancherInclinaison() {
     if (mouvementReduit.matches || !window.matchMedia('(pointer: fine)').matches) return;
     $('#persoEtagere').addEventListener('pointermove', (e) => {

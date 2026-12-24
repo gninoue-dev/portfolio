@@ -38,7 +38,7 @@
 
   const $ = selecteur => zone.querySelector(selecteur);
 
-  // Gabarit
+  // La page du jeu
   function gabarit() {
     return `
       <section id="accueil" class="jeu-scene" aria-labelledby="jeuTitre">
@@ -130,11 +130,11 @@
     `;
   }
 
-  // Écran-titre
+  // L'écran titre
   function rendreTitre() {
     const titre = $('#jeuTitre');
     let indice = 0;
-    // chaque mot reste insécable, chaque lettre s'anime
+    // les mots ne se coupent pas, mais chaque lettre bouge
     titre.innerHTML = t('jeu.titre').split(' ').map(mot => `<span class="jeu-mot">${[...mot].map(lettre =>
       `<span class="jeu-lettre" style="--i:${indice++}">${echapperHtml(lettre)}</span>`).join('')}</span>`
     ).join(' ');
@@ -165,7 +165,7 @@
     ui.zone('camp');
   }
 
-  // Interface appelée par le moteur
+  // ce que le jeu peut demander à la page
   const ui = {
     hud(etat) {
       dernierHud = etat;
@@ -400,7 +400,7 @@
       </li>`).join('')}</ul>`;
   }
 
-  // Dialogues (texte machine à écrire)
+  // Les dialogues, écrits lettre par lettre
   function dessinerPortrait(type) {
     const canevas = $('#jeuPortrait');
     const ctx = canevas.getContext('2d');
@@ -479,9 +479,9 @@
     if (d.quandFini) d.quandFini();
   }
 
-  // Modale (projet, pause, fin)
+  // Les fenêtres : projet, pause et fin
   function ouvrirModale(html, quandFerme) {
-    // boîte neuve à chaque ouverture : aucun ancien écouteur ne subsiste
+    // je recrée la boîte à chaque fois, sinon les anciens clics restaient dessus
     const boite = document.createElement('div');
     boite.className = 'jeu-modale-boite';
     boite.id = 'jeuModaleBoite';
@@ -505,7 +505,7 @@
     if (executerRappel && rappel) rappel();
   }
 
-  // Mode lecture : tout le contenu, sans jouer
+  // Le mode lecture : tout mon contenu, sans jouer
   function rendreLecture() {
     const p = donnees.profil;
     const categories = [...new Set(donnees.competences.map(c => c.categorie))];
@@ -636,7 +636,7 @@
     $('#jeuBoutonLecture').focus({ preventScroll: true });
   }
 
-  // Branchements
+  // Les boutons
   function brancherInterface() {
     $('#jeuBoutonLecture').addEventListener('click', () => ouvrirLecture());
     $('#jeuTitreLecture').addEventListener('click', () => ouvrirLecture());
@@ -651,7 +651,7 @@
 
     ecouteurClavierUi = (e) => {
       if (!zone) return;
-      // stopPropagation : la même touche ne doit pas aussi agir dans le jeu
+      // la même touche ne doit pas aussi agir dans le jeu
       if (dialogueCourant && ['KeyE', 'Space', 'Enter'].includes(e.code)) {
         e.stopPropagation();
         if (document.activeElement === $('#jeuDialogueSuivant') && e.code !== 'KeyE') return;
@@ -666,7 +666,7 @@
         e.stopPropagation();
         fermerDialogue();
       } else if (e.key === 'Tab' && !$('#jeuModale').hidden) {
-        // focus piégé dans la modale
+        // Tab reste dans la fenêtre
         const focusables = [...$('#jeuModaleBoite').querySelectorAll('button, a[href]')];
         const premier = focusables[0], dernier = focusables[focusables.length - 1];
         if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
@@ -684,7 +684,7 @@
       $('#jeuChargement').textContent = t('commun.erreur-theme');
       return;
     }
-    if (!zone) return; // thème quitté pendant le chargement
+    if (!zone) return; // on a changé de thème pendant le chargement
     jeu = new JeuIle.Jeu($('.jeu-scene'), ui, {
       mouvementReduit: mouvementReduit.matches,
       libelleCanevas: t('jeu.libelle-canevas')
@@ -733,7 +733,7 @@
       if (enLecture) rendreLecture();
     },
 
-    // Les liens du header ouvrent le mode lecture à la bonne section
+    // les liens du menu ouvrent le mode lecture au bon endroit
     allerA(section) {
       if (!zone) return false;
       if (section === 'accueil') {

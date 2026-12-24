@@ -9,7 +9,7 @@
   const HAUTEUR = 56;
   const SOL = { eau: 0, sable: 1, herbe: 2, chemin: 3, dalle: 4 };
 
-  // Zones du portfolio (coordonnées en tuiles)
+  // où se trouve chaque région, en nombre de cases
   const ZONES = {
     camp: { x: 36, y: 29, r: 4 },
     village: { x: 17, y: 15, r: 8 },
@@ -19,7 +19,7 @@
     pointe: { x: 60, y: 46, r: 3 }
   };
 
-  // Bruit de valeur lissé, pour des côtes naturelles
+  // un hasard tout doux, pour que les côtes aient l'air naturelles
   function creerBruit(alea, taille) {
     const grille = Array.from({ length: taille * taille }, () => alea());
     const valeur = (x, y) => grille[((y % taille) + taille) % taille * taille + ((x % taille) + taille) % taille];
@@ -42,9 +42,9 @@
     const index = (x, y) => y * LARGEUR + x;
     const dansCarte = (x, y) => x >= 0 && y >= 0 && x < LARGEUR && y < HAUTEUR;
     const tuile = (x, y) => (dansCarte(x, y) ? tuiles[index(x, y)] : SOL.eau);
-    const reserve = new Uint8Array(LARGEUR * HAUTEUR); // 1 = pas d'arbre ni de rocher
+    const reserve = new Uint8Array(LARGEUR * HAUTEUR); // 1 = pas d'arbre ni de rocher ici
 
-    // ---------- Relief de l'île ----------
+    // La forme de l'île
     for (let y = 0; y < HAUTEUR; y++) {
       for (let x = 0; x < LARGEUR; x++) {
         const nx = (x - 36) / 32, ny = (y - 28) / 24;
@@ -57,7 +57,7 @@
       }
     }
 
-    // ---------- Chemins depuis le camp ----------
+    // Les chemins qui partent du camp
     function tracerChemin(points) {
       for (let i = 0; i < points.length - 1; i++) {
         const [ax, ay] = points[i], [bx, by] = points[i + 1];
@@ -85,7 +85,7 @@
     tracerChemin([[35, 30], [29, 35], [21, 39], [18, 41]]);
     tracerChemin([[37, 30], [43, 35], [48, 38], [53, 41]]);
 
-    // ---------- Places dallées ----------
+    // Les places avec des dalles
     function daller(zone, rayon, taux) {
       for (let y = zone.y - rayon; y <= zone.y + rayon; y++) {
         for (let x = zone.x - rayon; x <= zone.x + rayon; x++) {
@@ -102,7 +102,7 @@
       for (let x = ZONES.pointe.x - 3; x <= ZONES.pointe.x + 3; x++) if (dansCarte(x, y)) reserve[index(x, y)] = 1;
     }
 
-    // ---------- Objets ----------
+    // Les objets
     const objets = [];
     const centre = t => t * T + T / 2;
     function reserver(tx, ty, rayon) {
@@ -115,7 +115,7 @@
       return objet;
     }
 
-    // Camp et feu
+    // le camp et son feu
     const feu = ajouter({
       type: 'feu', x: centre(36), y: centre(29), solide: { r: 7 },
       lumiere: { r: 70, couleur: '255,170,80', intensite: 0.9, scintille: true }
@@ -127,7 +127,7 @@
       reserver(tx, ty, 2);
     }
 
-    // Village (À propos)
+    // le village (à propos)
     [[12, 10, 0], [20, 9, 1], [25, 14, 2]].forEach(([tx, ty, variante]) => {
       ajouter({
         type: 'maison', x: centre(tx), y: centre(ty) + 6, sprite: sprites.maisons[variante], ox: 26, oy: 50, ombre: 20,
@@ -145,7 +145,7 @@
     });
     reserver(18, 16, 2);
 
-    // Forêt des savoirs (Compétences) : une orbe par compétence de donnees.js
+    // la forêt des savoirs : une orbe par compétence de donnees.js
     const orbes = [];
     const positionsOrbes = [];
     const nombreOrbes = donnees.competences.length;
@@ -153,14 +153,14 @@
     let ecartMin = 3.2;
     while (positionsOrbes.length < nombreOrbes && essais < 8000) {
       essais++;
-      if (essais % 2000 === 0) ecartMin = Math.max(1.5, ecartMin - 0.6); // forêt pleine : on resserre
+      if (essais % 2000 === 0) ecartMin = Math.max(1.5, ecartMin - 0.6); // il n'y a plus de place, on resserre
       const angle = alea() * Math.PI * 2;
       const rayon = 2 + alea() * (ZONES.foret.r - 1);
       const tx = Math.round(ZONES.foret.x + Math.cos(angle) * rayon * 1.15);
       const ty = Math.round(ZONES.foret.y + Math.sin(angle) * rayon * 0.85);
       if (tuile(tx, ty) !== SOL.herbe && tuile(tx, ty) !== SOL.chemin) continue;
       if (positionsOrbes.some(([x, y]) => distance(x, y, tx, ty) < ecartMin)) continue;
-      // jamais au bord de l'eau
+      // pas au bord de l'eau
       let presEau = false;
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (tuile(tx + dx, ty + dy) === SOL.eau) presEau = true;
       if (presEau) continue;
@@ -176,9 +176,9 @@
       reserver(tx, ty, 1);
     });
 
-    // Ruines des projets : une stèle par projet de donnees.js, en cercle
+    // les ruines : une stèle par projet de donnees.js, en cercle
     const steles = [];
-    // Au-delà de 10 projets, un second cercle intérieur évite que les stèles se chevauchent
+    // après 10 projets je fais un deuxième cercle, sinon les stèles se touchent
     const nombreSteles = donnees.projets.length;
     const nombreExterieur = nombreSteles > 10 ? Math.ceil(nombreSteles * 0.62) : nombreSteles;
     for (let i = 0; i < nombreSteles; i++) {
@@ -195,7 +195,7 @@
       }));
     }
 
-    // Arène et phare (Contact)
+    // l'arène et le phare (contact)
     const pylones = [0, 1, 2].map(i => {
       const angle = -Math.PI / 2 + i * (Math.PI * 2 / 3);
       return ajouter({
@@ -211,7 +211,7 @@
       interaction: { type: 'phare', rayon: 30 }
     });
 
-    // Panneaux (tutoriel et noms de zones)
+    // les panneaux
     [
       { tx: 39, ty: 30, cle: 'jeu.panneau-camp' },
       { tx: 23, ty: 21, cle: 'jeu.panneau-village' },
@@ -226,8 +226,8 @@
       reserver(p.tx, p.ty, 1);
     });
 
-    // Arbres et rochers : seulement sur une case sur deux (damier),
-    // ce qui garantit toujours un passage entre deux obstacles.
+    /* les arbres et les rochers vont une case sur deux,
+       du coup il y a toujours un passage */
     for (let y = 1; y < HAUTEUR - 1; y++) {
       for (let x = 1; x < LARGEUR - 1; x++) {
         if ((x + y) % 2 !== 0 || reserve[index(x, y)]) continue;
@@ -258,7 +258,7 @@
       }
     }
 
-    // Champignons lumineux (décor de la forêt)
+    // des champignons qui brillent dans la forêt
     for (let i = 0; i < 26; i++) {
       const angle = alea() * Math.PI * 2;
       const rayon = alea() * (ZONES.foret.r + 2);
@@ -272,7 +272,7 @@
       });
     }
 
-    // ---------- Grille de collision ----------
+    // La grille qui dit où on peut marcher
     const grilleSolides = Array.from({ length: LARGEUR * HAUTEUR }, () => []);
     objets.forEach(objet => {
       if (!objet.solide) return;
@@ -324,7 +324,7 @@
         } else {
           let n = b(x / 34, y / 34) * 2.1 + b(x / 9, y / 9) * 1.2 + trame - 0.05 + (aleaSol() < 0.05 ? 1 : 0);
           const dessous = types[Math.min(H - 1, y + 2) * L + x], dessus = types[Math.max(0, y - 3) * L + x];
-          if (type === SOL.herbe && dessous !== SOL.herbe && dessous !== SOL.dalle) n = 0;        // petit talus
+          if (type === SOL.herbe && dessous !== SOL.herbe && dessous !== SOL.dalle) n = 0;        // un petit talus
           if (type !== SOL.herbe && type !== SOL.dalle && dessus === SOL.herbe) n -= 1.3;          // et son ombre
           if (type === SOL.sable && dessous === SOL.eau) n = 0;
           c = TONS[type][Math.max(0, Math.min(3, Math.floor(n)))];
@@ -361,7 +361,7 @@
       for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) if ((d[y * L + x] === loin || d[y * L + x] === loin + 1) && b(x / 7 + loin * 9, y / 7) > 0.3 + loin * 0.02) ctx.fillRect(x, y, 1, 1);
     }));
 
-    // Tuiles d'eau visibles depuis la terre (pour l'animation des reflets)
+    // les cases d'eau près de la terre, pour les reflets
     const reflets = [];
     const aleaReflets = aleatoireGraine(5);
     for (let y = 0; y < HAUTEUR; y++) for (let x = 0; x < LARGEUR; x++) {

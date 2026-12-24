@@ -335,7 +335,7 @@
     observateurs.push(observateur);
   }
 
-  /* ---------- Le défilement pilote les animations ----------
+  /* Le défilement pilote les animations.
      Ici je ne lance aucune animation « toute seule » : chaque scène reçoit un nombre
      entre 0 et 1 qui dit où on en est dans la page. Du coup si on remonte, tout se rejoue à l'envers. */
   let scenes = [];

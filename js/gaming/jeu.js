@@ -17,7 +17,7 @@
     ArrowRight: 'droite', KeyD: 'droite'
   };
 
-  // Tampon de lumière : disque blanc dont l'opacité décroît vers le bord
+  // un rond de lumière qui s'efface vers le bord
   function creerTamponLumiere(couleur) {
     return creerCanevas(128, 128, ctx => {
       const degrade = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -84,7 +84,7 @@
       JeuIle.instance = this;
     }
 
-    // État, sauvegarde
+    // L'état de la partie et la sauvegarde
     reinitialiserEtat(sauvegarde) {
       const s = sauvegarde || {};
       this.etat = {
@@ -114,7 +114,7 @@
       };
       this.zoneCourante = null;
       this.audio.changerAmbiance(this.etat.bossVaincu ? 'fin' : 'exploration');
-      // aspect des objets selon la progression
+      // les objets changent d'aspect selon ce qu'on a déjà fait
       this.monde.steles.forEach(stele => {
         const vue = this.etat.steles.has(stele.indice);
         stele.sprite = vue ? this.sprites.steleAllumee : this.sprites.stele;
@@ -194,7 +194,7 @@
       this.sauvegarder();
     }
 
-    // Démarrage et modes
+    // Commencer une partie
     commencer(nouvellePartie) {
       if (nouvellePartie) {
         ecrirePreference(CLE_SAUVEGARDE, '');
@@ -223,7 +223,7 @@
       }
     }
 
-    // Bloque le joueur pendant un dialogue ou un panneau d'interface
+    // le joueur ne bouge plus pendant un dialogue ou quand une fenêtre est ouverte
     bloquer() {
       if (this.mode === 'jeu') this.mode = 'dialogue';
       this.touches.clear();
@@ -253,7 +253,7 @@
       if (JeuIle.instance === this) JeuIle.instance = null;
     }
 
-    // Dimensions : rendu basse résolution agrandi (pixels nets)
+    // La taille : je dessine en petit puis j'agrandis
     redimensionner() {
       const largeur = this.conteneur.clientWidth;
       const hauteur = this.conteneur.clientHeight;
@@ -272,7 +272,7 @@
       this.ctx.imageSmoothingEnabled = false;
     }
 
-    // Entrées
+    // Les commandes
     brancherEntrees() {
       this.surToucheBas = (e) => {
         if (e.target.closest && e.target.closest('input, textarea, select, button, a') && e.target !== this.affichage) return;
@@ -376,7 +376,7 @@
         this.frapper(Math.atan2(point.y - (this.joueur.y - 6), point.x - this.joueur.x));
         return;
       }
-      // clic sur un objet interactif : on s'y rend puis on interagit
+      // si on clique sur un objet, le voyageur y va puis l'utilise
       const objet = this.monde.objets.find(o => o.interaction && !o.interaction.auto &&
         Math.hypot(o.x - point.x, (o.y - 10) - point.y) < 18);
       if (objet && Math.hypot(objet.x - this.joueur.x, objet.y - this.joueur.y) <= objet.interaction.rayon) {
@@ -387,7 +387,7 @@
       this.emettre(point.x, point.y, 'repere', '255,255,255');
     }
 
-    // Lucioles et particules
+    // Les lucioles et les particules
     creerLucioles() {
       const nombre = this.mouvementReduit ? 25 : 70;
       this.lucioles = Array.from({ length: nombre }, () => ({
@@ -416,7 +416,7 @@
       if (!this.mouvementReduit) this.secousse = Math.max(this.secousse, force);
     }
 
-    // Boucle principale
+    // La boucle du jeu
     boucle(maintenant) {
       const dt = Math.min(0.05, (maintenant - this.dernierInstant) / 1000);
       this.dernierInstant = maintenant;
@@ -482,7 +482,7 @@
       const avantX = j.x, avantY = j.y;
       this.deplacer(j, j.vx * dt, j.vy * dt);
       const parcouru = Math.hypot(j.x - avantX, j.y - avantY);
-      if (this.cible && parcouru < 0.05 && Math.hypot(dx, dy) > 0) this.cible = null; // bloqué : on abandonne
+      if (this.cible && parcouru < 0.05 && Math.hypot(dx, dy) > 0) this.cible = null; // il n'arrive pas à passer, on abandonne
 
       if (parcouru > 0.1) {
         j.pas += parcouru / 7;
@@ -568,7 +568,7 @@
       }
     }
 
-    // Objet interactif le plus proche (affiche l'invite "E")
+    // cherche l'objet le plus proche pour afficher le « E »
     verifierInteractions() {
       const j = this.joueur;
       let plusProche = null, distanceMin = Infinity;
@@ -714,7 +714,7 @@
       };
     }
 
-    // Caméra et particules
+    // La caméra et les particules
     mettreAJourCamera(dt) {
       const { T, LARGEUR, HAUTEUR } = this.monde;
       let cibleX, cibleY;
@@ -758,7 +758,7 @@
         this.rayonPylone.vie -= dt;
         if (this.rayonPylone.vie <= 0) this.rayonPylone = null;
       }
-      // étincelles du feu de camp
+      // les étincelles du feu
       if (this.alea() < dt * 6) {
         const f = this.monde.feu;
         this.particules.push({ x: f.x + (this.alea() - 0.5) * 6, y: f.y - 8, vx: (this.alea() - 0.5) * 6, vy: -20 - this.alea() * 16, vie: 1.2, vieMax: 1.2, type: 'braise', couleur: '255,170,80', taille: 1 });
@@ -803,7 +803,7 @@
       return restants[0];
     }
 
-    // Rendu
+    // Le dessin
     tamponLumiere(couleur) {
       if (!this.tamponsLumiere[couleur]) this.tamponsLumiere[couleur] = creerTamponLumiere(couleur);
       return this.tamponsLumiere[couleur];
@@ -824,7 +824,7 @@
 
       this.dessinerVagues(ctx, camX, camY);
 
-      // reflets de l'eau
+      // les reflets sur l'eau
       for (const r of this.monde.reflets) {
         const x = r.x - camX, y = r.y - camY;
         if (x < -4 || y < -4 || x > this.vueL || y > this.vueH) continue;
@@ -835,10 +835,10 @@
         }
       }
 
-      // dôme du phare (sol)
+      // le dôme autour du phare
       if (!this.domeOuvert()) this.dessinerDome(ctx, camX, camY);
 
-      // entités triées par profondeur
+      // je range tout de haut en bas, comme ça ce qui est devant passe devant
       const visibles = [];
       for (const o of this.monde.objets) {
         if (o.x - camX < -48 || o.x - camX > this.vueL + 48 || o.y - camY < -16 || o.y - camY > this.vueH + 96) continue;
@@ -853,14 +853,14 @@
       for (const o of visibles) this.dessinerEntite(ctx, o, camX, camY);
 
       this.dessinerAuSol(ctx, camX, camY);
-      // projectiles
+      // les tirs
       for (const p of this.projectiles) {
         const x = Math.round(p.x - camX), y = Math.round(p.y - camY);
         pixel(ctx, x - 2, y - 2, p.renvoye ? PALETTE.lumiereChaude : this.alea() < 0.5 ? PALETTE.bugRose : PALETTE.bugCyan, 5, 5);
         pixel(ctx, x - 1, y - 1, '#ffffff', 3, 3);
       }
 
-      // particules non lumineuses
+      // les particules normales
       for (const p of this.particules) {
         if (p.type !== 'poussiere' && p.type !== 'repere') continue;
         const k = p.vie / p.vieMax;
@@ -878,7 +878,7 @@
 
       this.dessinerEclairage(camX, camY);
 
-      // particules lumineuses (additives)
+      // celles qui brillent, leurs lumières s'additionnent
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       for (const l of this.lucioles) {
@@ -901,7 +901,7 @@
         ctx.fillStyle = `rgba(${p.couleur},${Math.min(1, k * 1.3)})`;
         ctx.fillRect(Math.round(p.x - camX), Math.round(p.y - camY), p.taille, p.taille);
       }
-      // rayon d'un pylône vers le bug
+      // le rayon du pylône vers le bug
       if (this.rayonPylone) {
         const { pylone, vie } = this.rayonPylone;
         ctx.strokeStyle = `rgba(255,243,176,${vie / 0.6})`;
@@ -914,7 +914,7 @@
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-      // faisceau tournant du phare
+      // la lumière du phare qui tourne
       if (this.etat.bossVaincu) {
         const ph = this.monde.phare;
         const angle = this.temps * 0.8;
@@ -927,7 +927,7 @@
         ctx.fill();
         ctx.globalAlpha = 1;
       }
-      // anneau de lumière au réveil de la lanterne
+      // l'anneau quand la lanterne se réveille
       if (this.anneauEveil > 0) {
         const k = 1 - this.anneauEveil;
         ctx.strokeStyle = `rgba(255,209,102,${this.anneauEveil})`;
@@ -944,7 +944,7 @@
         ctx.fillRect(0, 0, this.vueL, this.vueH);
       }
 
-      // agrandissement vers l'écran
+      // j'agrandis tout vers l'écran
       const c = this.ctxAffichage;
       c.imageSmoothingEnabled = false;
       c.drawImage(this.tampon, 0, 0, this.vueL * this.echelle * this.ratio, this.vueH * this.echelle * this.ratio);
@@ -1029,7 +1029,7 @@
       }
     }
 
-    // Bulle "!" au-dessus d'un personnage
+    // le « ! » au-dessus d'un personnage
     dessinerBulle(ctx, x, y) {
       const flotte = Math.round(Math.sin(this.temps * 4) * 1.5);
       pixel(ctx, x - 4, y - 9 + flotte, PALETTE.contour, 9, 10);
@@ -1075,7 +1075,7 @@
       l.globalAlpha = 1;
       this.ctx.drawImage(this.calqueLumiere, 0, 0);
 
-      // teinte colorée des lumières
+      // un peu de couleur dans les lumières
       const ctx = this.ctx;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -1087,7 +1087,7 @@
       ctx.restore();
     }
 
-    // Flèche au bord de l'écran vers l'objectif
+    // la flèche au bord de l'écran, pour savoir où aller
     dessinerBoussole(ctx, camX, camY) {
       const objectif = this.objectifCourant();
       if (!objectif) return;
@@ -1110,7 +1110,7 @@
       ctx.restore();
     }
 
-    // Invite "E" (HTML, nette) au-dessus de l'objet proche
+    // le « E » est en HTML, du coup il reste bien net
     positionnerInvite() {
       const o = this.mode === 'jeu' ? this.objetProche : null;
       if (!o) { this.ui.invite(null); return; }

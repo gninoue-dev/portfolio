@@ -1,21 +1,16 @@
-// ============================================
-// SOURCE DE DONNÉES UNIQUE
-// Contenu partagé par les 3 thèmes : profil, liens,
-// compétences, projets. Aucun thème ne duplique ces infos.
-// Les textes traduisibles sont des objets { fr, en }.
-// Une valeur vide ('') = information manquante : le site
-// affiche un espace réservé (voir QUESTIONS.md / RESSOURCES.md).
-// ============================================
+/* Toutes mes infos sont ici : profil, liens, compétences et projets.
+   Les 3 thèmes lisent ce fichier, du coup je change une seule fois et c'est à jour partout.
+   Un texte à traduire s'écrit { fr, en }. Si une valeur est vide (''), le site affiche autre chose à la place. */
 const donnees = {
   profil: {
     nomComplet: 'Gninoue Jean-Marc',
     prenom: 'Jean-Marc',
     pseudo: 'Dev Gninoue',
-    pseudoJeu: 'OZEN', // pseudo en jeu et en montage vidéo
+    pseudoJeu: 'OZEN', // mon pseudo dans les jeux et en montage vidéo
     photo: 'res/photo-pro-720.jpg',
     photoWebp: 'res/photo-pro-720.webp',
     langageFavori: 'C++',
-    // Les années d'expérience se calculent depuis cette année de début
+    // l'année où j'ai commencé, l'expérience se calcule avec
     anneeDebut: 2024,
     ville: { fr: "Abidjan, Côte d'Ivoire", en: 'Abidjan, Ivory Coast' },
     personnalite: {
@@ -43,24 +38,22 @@ const donnees = {
     whatsapp: '2250103508128',
     whatsappAffiche: '+225 01 03 50 81 28',
     github: 'https://github.com/gninoue-dev',
-    // ---------- Réseaux : coller l'adresse entre les guillemets ----------
-    // Un réseau vide n'est pas affiché ; rempli, son icône apparaît dans le footer.
+    /* Mes réseaux : je colle l'adresse entre les guillemets.
+       Si c'est vide, l'icône ne s'affiche pas. */
     linkedin: '', // ex. 'https://www.linkedin.com/in/ton-profil'
     tiktok: '', // ex. 'https://www.tiktok.com/@ton-pseudo'
     facebook: '',
     instagram: '',
-    // ---------- CV ----------
-    // Déposer le PDF dans res/ puis écrire : cv: 'res/cv-gninoue-jean-marc.pdf'
-    // Le bouton passe alors de "Demander mon CV" à "Télécharger mon CV" partout.
+    /* Mon CV : je mets le PDF dans res/ puis j'écris son chemin ici.
+       Le bouton passe tout seul de « Demander mon CV » à « Télécharger mon CV ». */
     cv: 'res/cv-gninoue-jean-marc.pdf',
-    // Point d'accès du formulaire de contact (FormSubmit, en AJAX)
+    // l'adresse de FormSubmit qui m'envoie les messages du formulaire
     formulaire: 'https://formsubmit.co/ajax/Devgninoue@gmail.com'
   },
 
-  // ---------- Ajouter une compétence ----------
-  // Une ligne suffit : elle apparaît dans les 3 thèmes (et devient une
-  // orbe de plus dans le jeu). Icônes : https://fontawesome.com/search?o=r&m=free
-  // categorie : web | logiciel | jeu | creation | outil
+  /* Pour ajouter une compétence, une ligne suffit : elle apparaît dans les 3 thèmes
+     (dans le jeu ça fait une orbe de plus). Icônes : https://fontawesome.com/search?o=r&m=free
+     categorie : web | logiciel | jeu | creation | outil */
   competences: [
     { nom: 'HTML', icone: 'fa-brands fa-html5', categorie: 'web' },
     { nom: 'CSS', icone: 'fa-brands fa-css3-alt', categorie: 'web' },
@@ -86,13 +79,13 @@ const donnees = {
     { nom: 'Git / GitHub', icone: 'fa-brands fa-github', categorie: 'outil' }
   ],
 
-  // statut : termine | encours
-  // categorie : jeu | web | ia | outil
-  // nom : texte simple ou { fr, en }
-  // codeBientot : true si le code sera publié plus tard (au lieu de "Code privé")
-  // vedette : true pour le projet phare (affiché en premier, avec un badge)
-  // lienTelechargement : page de téléchargement du logiciel (facultatif)
-  // image : '' tant que la capture n'est pas fournie (RESSOURCES.md)
+  /* statut : termine | encours
+     categorie : jeu | web | ia | outil
+     nom : un texte simple ou { fr, en }
+     codeBientot : true si je publie le code plus tard (sinon on lit « Code privé »)
+     vedette : true pour mon projet phare, il passe en premier avec un badge
+     lienTelechargement : la page pour télécharger le logiciel, si elle existe
+     image : '' tant que je n'ai pas la capture */
   projets: [
     {
       id: 'worldnime2d',
@@ -162,7 +155,7 @@ const donnees = {
       technos: ['Java', 'Spring Boot', 'RabbitMQ'],
       categorie: 'web',
       image: '',
-      lienCode: '', // dépôt privé de l'équipe
+      lienCode: '', // c'est le dépôt privé de l'équipe
       lienDemo: '',
       statut: 'termine'
     },
@@ -204,7 +197,7 @@ const donnees = {
       technos: ['Kotlin', 'FFmpeg', 'API Telegram'],
       categorie: 'outil',
       image: '',
-      lienCode: '', // dépôt privé : le code n'est pas exposé
+      lienCode: '', // dépôt privé, donc je ne montre pas le code
       lienDemo: '',
       statut: 'encours'
     },

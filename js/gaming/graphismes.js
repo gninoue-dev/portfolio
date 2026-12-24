@@ -50,7 +50,7 @@
   };
   JeuIle.PALETTE = PALETTE;
 
-  // Générateur pseudo-aléatoire déterministe (mulberry32)
+  // du hasard qui donne toujours la même suite avec la même graine (mulberry32), comme ça l'île ne change pas
   function aleatoireGraine(graine) {
     let a = graine >>> 0;
     return function () {
@@ -79,7 +79,7 @@
   }
   JeuIle.pixel = pixel;
 
-  // Disque "pixel" (sans anticrénelage)
+  // un rond en vrais pixels, sans bords flous
   function disque(ctx, cx, cy, r, couleur) {
     ctx.fillStyle = couleur;
     for (let y = -r; y <= r; y++) {
@@ -201,7 +201,7 @@
     });
   }
 
-  // ---------- Stèle de projet ----------
+  // la stèle d'un projet
   function creerStele(allumee) {
     return creerCanevas(16, 30, ctx => {
       pixel(ctx, 1, 25, PALETTE.contour, 14, 5);
@@ -212,7 +212,7 @@
       pixel(ctx, 4, 2, PALETTE.dalleClaire, 2, 23);
       pixel(ctx, 11, 2, PALETTE.dalleSombre, 1, 23);
       const rune = allumee ? PALETTE.runeActive : PALETTE.rune;
-      // glyphe original : chevrons de code < / >
+      // le signe < / > gravé dessus
       [[6, 7], [5, 8], [6, 9], [9, 7], [10, 8], [9, 9], [8, 6], [8, 7], [7, 8], [7, 9], [7, 10]].forEach(([x, y]) => pixel(ctx, x, y, rune));
       pixel(ctx, 6, 14, rune, 4, 1);
       pixel(ctx, 6, 17, rune, 3, 1);
@@ -221,14 +221,14 @@
     });
   }
 
-  // ---------- Phare ----------
+  // le phare
   function creerPhare(allume) {
     return creerCanevas(34, 86, ctx => {
-      // socle
+      // le socle
       pixel(ctx, 3, 74, PALETTE.contour, 28, 12);
       pixel(ctx, 4, 75, PALETTE.rocheSombre, 26, 10);
       pixel(ctx, 4, 75, PALETTE.roche, 26, 3);
-      // tour effilée rayée
+      // la tour rayée, plus fine en haut
       for (let y = 22; y < 75; y++) {
         const demi = Math.round(7 + (y - 22) * 0.12);
         const bande = Math.floor((y - 22) / 8) % 2 === 0;
@@ -236,18 +236,18 @@
         pixel(ctx, 17 - demi, y, bande ? '#ece4d4' : '#b8323f', demi * 2, 1);
         pixel(ctx, 17 + demi - 3, y, bande ? '#c9bfac' : '#8a2530', 3, 1);
       }
-      // porte
+      // la porte
       pixel(ctx, 14, 64, PALETTE.contour, 7, 11);
       pixel(ctx, 15, 65, PALETTE.troncSombre, 5, 10);
-      // balcon
+      // le balcon
       pixel(ctx, 6, 20, PALETTE.contour, 22, 3);
       pixel(ctx, 7, 21, PALETTE.rocheSombre, 20, 1);
-      // salle de la lanterne
+      // la salle de la lanterne
       pixel(ctx, 10, 8, PALETTE.contour, 14, 12);
       pixel(ctx, 11, 9, allume ? '#fff3b0' : '#2b3550', 12, 11);
       if (allume) pixel(ctx, 13, 11, '#ffffff', 8, 6);
       pixel(ctx, 16, 9, PALETTE.contour, 1, 11);
-      // coupole
+      // le toit
       for (let y = 0; y < 8; y++) {
         const demi = Math.round(1 + y * 0.9);
         pixel(ctx, 17 - demi - 1, y, PALETTE.contour, demi * 2 + 2, 1);
@@ -256,7 +256,7 @@
     });
   }
 
-  // ---------- Pylône de lumière (arène du boss) ----------
+  // les pylônes de l'arène
   function creerPylone(etat) {
     return creerCanevas(16, 30, ctx => {
       pixel(ctx, 2, 22, PALETTE.contour, 12, 8);
@@ -315,9 +315,9 @@
     };
   };
 
-  // ---------- Personnages (dessinés à chaque image) ----------
+  // les personnages, redessinés à chaque image
 
-  // Le voyageur à la lanterne. direction : bas | haut | gauche | droite
+  // le voyageur à la lanterne. direction : bas | haut | gauche | droite
   JeuIle.dessinerJoueur = function (ctx, x, y, direction, pas, temps, clignote) {
     x = Math.round(x); y = Math.round(y);
     const enMarche = pas !== null;
@@ -325,13 +325,13 @@
     const respiration = enMarche ? 0 : Math.round(Math.sin(temps * 2.4) * 0.5 + 0.5) * 0;
     const corpsY = y - 13 + (enMarche && phase ? -1 : 0) + respiration;
 
-    // ombre
+    // l'ombre
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fillRect(x - 4, y - 1, 9, 2);
 
     if (clignote && Math.floor(temps * 16) % 2) return;
 
-    // jambes
+    // les jambes
     const jambeG = enMarche && phase ? -1 : 0;
     const jambeD = enMarche && !phase ? -1 : 0;
     pixel(ctx, x - 3, y - 4 + jambeG, PALETTE.contour, 3, 4 - jambeG);
@@ -339,14 +339,14 @@
     pixel(ctx, x - 2, y - 4 + jambeG, PALETTE.pantalon, 1, 3 - jambeG);
     pixel(ctx, x + 2, y - 4 + jambeD, PALETTE.pantalon, 1, 3 - jambeD);
 
-    // cape
+    // la cape
     pixel(ctx, x - 5, corpsY + 5, PALETTE.contour, 11, 6);
     pixel(ctx, x - 4, corpsY + 5, PALETTE.cape, 9, 5);
     pixel(ctx, x - 4, corpsY + 9, PALETTE.capeSombre, 9, 1);
     if (direction === 'gauche') pixel(ctx, x + 2, corpsY + 6, PALETTE.capeSombre, 2, 3);
     if (direction === 'droite') pixel(ctx, x - 3, corpsY + 6, PALETTE.capeSombre, 2, 3);
 
-    // écharpe qui flotte
+    // l'écharpe qui flotte
     const flottement = Math.round(Math.sin(temps * 8) * 1);
     pixel(ctx, x - 4, corpsY + 4, PALETTE.echarpe, 9, 2);
     if (direction !== 'haut') {
@@ -356,7 +356,7 @@
       pixel(ctx, x - 1, corpsY + 6, PALETTE.echarpe, 2, 4);
     }
 
-    // tête et capuche
+    // la tête et la capuche
     pixel(ctx, x - 4, corpsY - 2, PALETTE.contour, 9, 7);
     pixel(ctx, x - 3, corpsY - 3, PALETTE.contour, 7, 1);
     pixel(ctx, x - 3, corpsY - 2, PALETTE.cape, 7, 6);
@@ -379,7 +379,7 @@
       pixel(ctx, x - 1, corpsY + 1, PALETTE.cape, 3, 2);
     }
 
-    // lanterne (balancement)
+    // la lanterne se balance quand il marche
     const balancement = Math.round(Math.sin(temps * (enMarche ? 9 : 2.2)) * (enMarche ? 1.4 : 0.6));
     const coteLanterne = direction === 'gauche' ? -8 : direction === 'haut' ? -7 : 6;
     if (direction !== 'haut') {
@@ -392,43 +392,43 @@
     }
   };
 
-  // Position de la lanterne (pour la source de lumière)
+  // l'endroit exact de la lanterne, c'est de là que part la lumière
   JeuIle.positionLanterne = function (x, y, direction) {
     const cote = direction === 'gauche' ? -7 : direction === 'haut' ? -6 : 7;
     return { x: x + cote, y: y - 4 };
   };
 
-  // L'Archiviste : un vieux sage encapuchonné, original
+  // l'Archiviste, le vieux sage
   JeuIle.dessinerArchiviste = function (ctx, x, y, temps, regardeGauche) {
     x = Math.round(x); y = Math.round(y);
     const flotte = Math.round(Math.sin(temps * 1.8));
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fillRect(x - 6, y - 1, 13, 2);
-    // robe
+    // la robe
     for (let i = 0; i < 12; i++) {
       const demi = 3 + Math.floor(i / 3);
       pixel(ctx, x - demi - 1, y - 14 + i + flotte, PALETTE.contour, demi * 2 + 3, 1);
       pixel(ctx, x - demi, y - 14 + i + flotte, i > 9 ? '#3d2a5c' : '#5a3f86', demi * 2 + 1, 1);
     }
     pixel(ctx, x - 1, y - 12 + flotte, '#d8c27a', 3, 8);
-    // tête
+    // la tête
     pixel(ctx, x - 4, y - 21 + flotte, PALETTE.contour, 9, 8);
     pixel(ctx, x - 3, y - 21 + flotte, '#5a3f86', 7, 7);
     pixel(ctx, x - 2, y - 19 + flotte, '#a87650', 5, 4);
-    // barbe
+    // la barbe
     pixel(ctx, x - 2, y - 16 + flotte, '#e8e2d4', 5, 4);
     pixel(ctx, x - 1, y - 12 + flotte, '#e8e2d4', 3, 2);
-    // yeux brillants
+    // les yeux qui brillent
     pixel(ctx, x - 1, y - 18 + flotte, PALETTE.lumiereFroide);
     pixel(ctx, x + 1, y - 18 + flotte, PALETTE.lumiereFroide);
-    // bâton avec cristal
+    // le bâton et son cristal
     const bx = regardeGauche ? x - 8 : x + 7;
     pixel(ctx, bx, y - 22 + flotte, PALETTE.troncSombre, 1, 21);
     pixel(ctx, bx - 1, y - 25 + flotte, PALETTE.lumiereFroide, 3, 3);
     pixel(ctx, bx, y - 24 + flotte, '#ffffff');
   };
 
-  // Le Grand Bug : amas de pixels instables, original
+  // le Grand Bug : un tas de pixels qui n'arrive pas à tenir en place
   JeuIle.dessinerBug = function (ctx, x, y, temps, cibleX, cibleY, degat, alea) {
     const flotte = Math.sin(temps * 2) * 3;
     const cy = y + flotte;
@@ -445,21 +445,21 @@
       }
     });
     ctx.restore();
-    // glitchs horizontaux
+    // des morceaux qui se décalent sur le côté
     for (let i = 0; i < 4; i++) {
       if (alea() < 0.5) {
         ctx.fillStyle = alea() < 0.5 ? PALETTE.bugRose : PALETTE.bugCyan;
         ctx.fillRect(Math.round(x - 18 + alea() * 20), Math.round(cy - 14 + alea() * 28), Math.round(4 + alea() * 14), 1);
       }
     }
-    // œil
+    // l'oeil
     disque(ctx, x, cy, 6, PALETTE.contour);
     disque(ctx, x, cy, 5, degat > 0 ? '#ffffff' : '#f2f2ff');
     const angle = Math.atan2(cibleY - cy, cibleX - x);
     disque(ctx, x + Math.cos(angle) * 2.5, cy + Math.sin(angle) * 2.5, 2, degat > 0 ? PALETTE.bugRose : PALETTE.contour);
   };
 
-  // Feu de camp animé
+  // le feu de camp
   JeuIle.dessinerFeu = function (ctx, x, y, temps) {
     x = Math.round(x); y = Math.round(y);
     pixel(ctx, x - 7, y - 3, PALETTE.troncSombre, 14, 3);

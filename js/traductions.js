@@ -1,12 +1,9 @@
-// ============================================
-// DICTIONNAIRE FR / EN
-// Toutes les chaînes visibles du site, tous thèmes confondus.
-// Utilisation : t('cle') depuis le JS, ou data-i18n="cle"
-// (data-i18n-html, data-i18n-aria, data-i18n-title) dans le HTML.
-// ============================================
+/* Tous les textes du site en français et en anglais.
+   Dans le JS j'écris t('cle'), dans le HTML je mets data-i18n="cle"
+   (ou data-i18n-html, data-i18n-aria, data-i18n-title). Comme ça je corrige un texte à un seul endroit. */
 const traductions = {
   fr: {
-    // ---------- Commun ----------
+    // Les textes communs
     'commun.titre-page': 'Dev Gninoue — Portfolio',
     'commun.aller-contenu': 'Aller au contenu',
     'commun.ouvrir-menu': 'Ouvrir le menu',
@@ -45,7 +42,7 @@ const traductions = {
     'cv.texte': 'Parcours, compétences et projets sur une page.',
     'footer.credits': 'Icônes Font Awesome (CC BY 4.0) · Polices Google Fonts (OFL)',
 
-    // ---------- Contenu partagé ----------
+    // Le profil
     'profil.role-court': 'Développeur Full Stack junior',
     'apropos.titre': 'À propos de moi',
     'apropos.p1': 'J\'aime l\'informatique et les jeux vidéo depuis l\'enfance. Après le bac, j\'ai choisi la filière Informatique et Génie Logiciel, et je suis maintenant en troisième année de licence.',
@@ -99,7 +96,7 @@ const traductions = {
     'contact.whatsapp': 'WhatsApp',
     'contact.github': 'GitHub',
 
-    // ---------- Thème Professionnel ----------
+    // Le thème professionnel et le jeu
     'jeu.titre': "L'Île des Fragments",
     'jeu.sous-titre': 'Un portfolio jouable de Dev Gninoue',
     'jeu.intro': 'La nuit a englouti l\'île. Prends ta lanterne, chasse les bugs et retrouve les quatre fragments du portfolio.',
@@ -248,8 +245,7 @@ const traductions = {
     'pro.essayer-theme': 'Envie de voir autre chose ?',
     'pro.essayer-theme-texte': 'Ce portfolio existe en trois versions. Essayez-en une autre :',
     'pro.essayer-bouton': 'Essayer un autre thème du portfolio',
-    // ---------- Thème gaming ----------
-    // ---------- Thème Style personnel ----------
+    // Le thème anime
     'perso.film-jour': 'Abidjan. Licence 3 en génie logiciel.',
     'perso.film-soir': 'Je construis des logiciels, des jeux et des sites.',
     'perso.film-nuit': 'Mon objectif : ingénieur en développement d\'IA.',
@@ -286,7 +282,7 @@ const traductions = {
   },
 
   en: {
-    // ---------- Common ----------
+    // Maintenant l'anglais. Les textes communs
     'commun.titre-page': 'Dev Gninoue — Portfolio',
     'commun.aller-contenu': 'Skip to content',
     'commun.ouvrir-menu': 'Open menu',
@@ -325,7 +321,7 @@ const traductions = {
     'cv.texte': 'Background, skills and projects on one page.',
     'footer.credits': 'Font Awesome icons (CC BY 4.0) · Google Fonts (OFL)',
 
-    // ---------- Shared content ----------
+    // Le profil
     'profil.role-court': 'Junior Full Stack Developer',
     'apropos.titre': 'About me',
     'apropos.p1': 'I\'ve loved computers and video games since I was a kid. After high school I chose Computer Science and Software Engineering, and I\'m now in my third year.',
@@ -379,7 +375,7 @@ const traductions = {
     'contact.whatsapp': 'WhatsApp',
     'contact.github': 'GitHub',
 
-    // ---------- Professional theme ----------
+    // Le thème professionnel et le jeu
     'jeu.titre': 'Island of Fragments',
     'jeu.sous-titre': 'A playable portfolio by Dev Gninoue',
     'jeu.intro': 'Night has swallowed the island. Take your lantern, hunt the bugs and find the four fragments of the portfolio.',
@@ -528,8 +524,7 @@ const traductions = {
     'pro.essayer-theme': 'Want to see something else?',
     'pro.essayer-theme-texte': 'This portfolio comes in three versions. Try another one:',
     'pro.essayer-bouton': 'Try another portfolio theme',
-    // ---------- Gaming theme ----------
-    // ---------- Personal style theme ----------
+    // Le thème anime
     'perso.film-jour': 'Abidjan. Third year of software engineering.',
     'perso.film-soir': 'I build software, games and websites.',
     'perso.film-nuit': 'My goal: AI development engineer.',

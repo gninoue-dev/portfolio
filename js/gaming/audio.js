@@ -5,7 +5,7 @@
 
   const frequence = note => 440 * Math.pow(2, (note - 69) / 12);
 
-  // Suites d'accords (notes MIDI) par ambiance
+  // les accords de chaque ambiance, en notes MIDI
   const AMBIANCES = {
     exploration: { accords: [[57, 64, 69, 72], [53, 60, 65, 69], [48, 55, 64, 67], [55, 62, 67, 71]], gamme: [69, 72, 74, 76, 79, 81, 84], tempo: 0.42, basse: false },
     combat: { accords: [[57, 64, 69, 72], [55, 62, 67, 70], [53, 60, 65, 69], [52, 59, 64, 68]], gamme: [69, 72, 74, 76, 79], tempo: 0.21, basse: true, batterie: true },
@@ -38,7 +38,7 @@
       this.filtreMusique.frequency.value = 1800;
       this.busMusique.connect(this.filtreMusique).connect(this.maitre);
 
-      // écho léger
+      // un petit écho
       this.echo = this.ctx.createDelay();
       this.echo.delayTime.value = 0.32;
       this.retour = this.ctx.createGain();
@@ -92,7 +92,7 @@
       this.ambiance = nom;
     }
 
-    // ---------- Musique générative ----------
+    // La musique, inventée au fur et à mesure
     demarrerMusique() {
       if (this.minuteur) return;
       this.prochainTemps = this.ctx.currentTime + 0.1;
@@ -172,7 +172,7 @@
       osc.stop(debut + 0.22);
     }
 
-    // ---------- Effets ----------
+    // Les bruitages
     ton(f, duree, type = 'square', volume = 0.12, glisse = 0, delai = 0) {
       if (!this.actif || !this.ctx) return;
       const debut = this.ctx.currentTime + delai;

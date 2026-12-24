@@ -1,8 +1,5 @@
-/* ============================================
-   THÈME GAMING — "L'Île des Fragments"
-   Nuit violette, or des lanternes, glitchs rose/cyan.
-   Toutes les règles sont scopées sous body[data-theme="gaming"].
-   ============================================ */
+/* Le style du jeu, « L'Île des Fragments » : une nuit violette, l'or des lanternes et des bugs rose et cyan.
+   Tout est sous body[data-theme="gaming"] pour ne pas toucher aux deux autres thèmes. */
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap');
 
 body[data-theme="gaming"]{
@@ -41,9 +38,7 @@ body[data-theme="gaming"] .bulle-whatsapp{ display: none; }
 body[data-theme="gaming"] .bouton-principal{ background: var(--jeu-or); color: #1a1230; box-shadow: 0 4px 0 var(--jeu-or-sombre); border-radius: 6px; }
 body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff; }
 
-/* ============================================
-   SCÈNE DE JEU
-   ============================================ */
+/* Le jeu */
 .jeu-scene{
   position: relative;
   margin-top: var(--hauteur-entete);
@@ -68,7 +63,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 }
 .jeu-canevas:focus-visible{ box-shadow: inset 0 0 0 3px var(--jeu-or); }
 
-/* ---------- Boutons du jeu (style "cartouche") ---------- */
+/* les boutons, comme des cartouches de vieille console */
 .jeu-bouton{
   display: inline-flex;
   align-items: center;
@@ -104,7 +99,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 .jeu-bouton-inactif{ opacity: .55; cursor: default; box-shadow: none; }
 .jeu-bouton-inactif:hover{ border-color: var(--jeu-bordure); background: var(--jeu-panneau-2); }
 
-/* ---------- Barre d'outils (toujours visible) ---------- */
+/* la barre d'outils, toujours visible */
 .jeu-barre-outils{
   position: absolute;
   top: 12px; right: 12px;
@@ -139,7 +134,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 .jeu-libelle-court{ display: none; }
 .jeu-outil[aria-pressed="true"]{ color: var(--jeu-vert); border-color: var(--jeu-vert); }
 
-/* ---------- HUD ---------- */
+/* les coeurs et les éclats */
 .jeu-hud{
   position: absolute;
   top: 12px; left: 12px;
@@ -197,7 +192,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 }
 .jeu-hud-objectif i{ color: var(--jeu-or); margin-right: 4px; }
 
-/* ---------- Barre de vie du boss ---------- */
+/* la vie du boss */
 .jeu-boss{
   position: absolute;
   bottom: 22px; left: 50%;
@@ -231,7 +226,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   transition: width .5s steps(6);
 }
 
-/* ---------- Toasts ---------- */
+/* les petits messages */
 .jeu-toasts{
   position: absolute;
   top: 70px; left: 50%;
@@ -270,7 +265,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 .jeu-toast-alerte i{ color: var(--jeu-rose); }
 @keyframes jeuToast{ from{ opacity: 0; transform: translateY(-12px) scale(.95); } }
 
-/* ---------- Bannière de zone ---------- */
+/* le nom de la région quand on y entre */
 .jeu-banniere{
   position: absolute;
   top: 34%; left: 50%;
@@ -307,7 +302,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   100%{ opacity: 0; }
 }
 
-/* ---------- Invite d'interaction ---------- */
+/* le « E » quand on peut parler ou lire */
 .jeu-invite{
   position: absolute;
   top: 0; left: 0;
@@ -327,7 +322,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 }
 @keyframes jeuInvite{ 50%{ margin-top: -4px; } }
 
-/* ---------- Joystick et bouton tactiles ---------- */
+/* le joystick et le bouton pour téléphone */
 .jeu-joystick{
   position: absolute;
   z-index: 12;
@@ -368,9 +363,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   .jeu-bouton-action{ display: none; }
 }
 
-/* ============================================
-   ÉCRAN-TITRE
-   ============================================ */
+/* L'écran titre */
 .jeu-ecran-titre{
   position: absolute;
   inset: 0;
@@ -477,9 +470,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   .jeu-titre-controles li:nth-child(3){ display: none; }
 }
 
-/* ============================================
-   DIALOGUE
-   ============================================ */
+/* Les dialogues */
 .jeu-dialogue{
   position: absolute;
   left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
@@ -536,9 +527,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   .jeu-dialogue-texte{ font-size: .95rem; }
 }
 
-/* ============================================
-   MODALE (projet, pause, fin)
-   ============================================ */
+/* Les fenêtres : projet, pause et fin */
 .jeu-modale{
   position: absolute;
   inset: 0;
@@ -674,9 +663,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   .jeu-modale-boite{ padding: 22px 16px 18px; }
 }
 
-/* ============================================
-   MODE LECTURE
-   ============================================ */
+/* Le mode lecture, pour ceux qui ne veulent pas jouer */
 .jeu-lecture{
   padding: calc(var(--hauteur-entete) + 10px) 20px 80px;
   min-height: 100vh;
@@ -800,9 +787,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   .jeu-lecture-section{ padding: 20px 16px; }
 }
 
-/* ============================================
-   PETITS ÉCRANS
-   ============================================ */
+/* Sur petit écran */
 @media (max-width: 640px){
   .jeu-libelle-long{ display: none; }
   .jeu-libelle-court{ display: inline; }
@@ -820,7 +805,7 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
   .jeu-lettre, .jeu-titre-actions .jeu-bouton-principal, .jeu-invite{ animation: none; }
 }
 
-/* ---------- Combat : cœurs, carte, boutons tactiles, choix ---------- */
+/* le combat : coeurs, carte, boutons au doigt et choix d'amélioration */
 .jeu-vie{ display: flex; align-items: center; gap: 5px; font-size: 1.35rem; color: #ff4d6d; filter: drop-shadow(0 2px 0 #1a0a18); }
 .jeu-vie .vide{ color: #3a3160; }
 .jeu-lueur{ width: 92px; height: 9px; margin-left: 8px; background: #17122f; border: 2px solid #0a0820; }

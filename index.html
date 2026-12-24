@@ -18,7 +18,7 @@
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/commun.css">
-  <!-- Les CSS et JS de chaque thème sont chargés à la demande par js/commun.js -->
+  <!-- le style et le script de chaque thème sont chargés par js/commun.js, seulement quand on en a besoin -->
 </head>
 
 <body data-theme="professionnel" class="chargement">
@@ -90,7 +90,7 @@
     <div class="lueur-entete"></div>
   </header>
 
-  <!-- Zone remplie par le thème actif -->
+  <!-- le thème choisi remplit cette zone -->
   <main id="zoneTheme" tabindex="-1">
     <noscript>
       <div class="sans-script">
@@ -140,7 +140,7 @@
     <span class="anneau-pulse"></span>
   </a>
 
-  <!-- Voile de transition entre deux thèmes -->
+  <!-- le rideau quand on change de thème -->
   <div class="voile-theme" id="voileTheme" aria-hidden="true">
     <span class="voile-couche voile-accent"></span>
     <span class="voile-couche voile-fond"></span>

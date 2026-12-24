@@ -1,8 +1,5 @@
-// ============================================
-// SOCLE COMMUN
-// Header, i18n, chargement des thèmes à la demande,
-// mémorisation des préférences, footer, outils partagés.
-// ============================================
+/* Ce qui sert aux 3 thèmes : le haut et le bas de page, la langue, le formulaire de contact
+   et le chargement du thème choisi. */
 
 const LANGUES = ['fr', 'en'];
 const ORDRE_THEMES = ['professionnel', 'gaming', 'personnel'];
@@ -14,9 +11,7 @@ const FICHIERS_THEMES = {
 
 const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// ============================================
-// Préférences mémorisées (localStorage peut être indisponible)
-// ============================================
+// Garder les choix du visiteur (la langue par exemple), du coup j'ai utilisé localStorage
 function lirePreference(cle) {
   try {
     return window.localStorage.getItem(`portfolio.${cle}`);
@@ -29,7 +24,7 @@ function ecrirePreference(cle, valeur) {
   try {
     window.localStorage.setItem(`portfolio.${cle}`, valeur);
   } catch (erreur) {
-    // Stockage bloqué (navigation privée, etc.) : on continue sans mémoriser
+    // en navigation privée c'est parfois bloqué, on continue sans garder
   }
 }
 
@@ -42,9 +37,7 @@ function garderThemeOnglet(nom) {
   try { window.sessionStorage.setItem('portfolio.theme', nom); } catch (erreur) { /* stockage bloqué : tant pis, on continue */ }
 }
 
-// ============================================
-// Traduction
-// ============================================
+// La langue
 let langueCourante = 'fr';
 
 function t(cle, variables) {
@@ -53,19 +46,19 @@ function t(cle, variables) {
   return texte.replace(/\{(\w+)\}/g, (morceau, nom) => variables[nom] ?? morceau);
 }
 
-// Choisit la bonne langue dans un objet { fr, en } de donnees.js
+// prend le bon texte dans un { fr, en } de donnees.js
 function tr(valeur) {
   const texte = (valeur && typeof valeur === 'object' ? valeur[langueCourante] || valeur.fr : valeur) || '';
   // en français l'espace avant « : ? ! » ne doit pas se couper, sinon le signe se retrouve seul au début d'une ligne
   return langueCourante === 'fr' ? texte.replace(/ ([:;?!»])/g, '\u00a0$1') : texte;
 }
 
-// Années d'expérience calculées depuis l'année de début (donnees.js)
+// les années d'expérience se calculent toutes seules, comme ça je n'ai pas à les changer chaque année
 function anneesExperience() {
   return Math.max(3, new Date().getFullYear() - donnees.profil.anneeDebut);
 }
 
-// Liste de valeurs (textes ou objets { fr, en }) dans la langue courante
+// une liste dans la bonne langue
 function listeTraduite(valeurs) {
   return (valeurs || []).map(tr).filter(Boolean).join(', ');
 }
@@ -78,7 +71,7 @@ function echapperHtml(texte) {
     .replace(/"/g, '&quot;');
 }
 
-// Traduit tous les éléments marqués sous "racine"
+// traduit tout ce qui est marqué dans "racine"
 function traduireElements(racine = document) {
   racine.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   racine.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
@@ -113,16 +106,14 @@ function appliquerLangue(langue, annoncer = false) {
   document.dispatchEvent(new CustomEvent('changementLangue', { detail: { langue } }));
 }
 
-// Annonce discrète pour les lecteurs d'écran
+// prévient les personnes qui utilisent un lecteur d'écran, sans rien afficher
 function annoncerLecteur(message) {
   const zone = document.getElementById('annonceLecteur');
   zone.textContent = '';
   window.setTimeout(() => { zone.textContent = message; }, 60);
 }
 
-// ============================================
-// Header : état au scroll, menu mobile, menus déroulants
-// ============================================
+// Le haut de page et ses menus
 const entete = document.getElementById('enteteSite');
 function majEtatEntete() {
   entete.classList.toggle('defile', window.scrollY > 20);
@@ -158,7 +149,7 @@ function initMenuDeroulant(menuEl) {
     }
   });
 
-  // Flèches haut / bas dans la liste
+  // les flèches haut et bas marchent aussi dans la liste
   menuEl.addEventListener('keydown', (e) => {
     if (!['ArrowDown', 'ArrowUp'].includes(e.key) || !menuEl.classList.contains('ouvert')) return;
     e.preventDefault();
@@ -207,11 +198,9 @@ document.querySelectorAll('[data-choix-theme]').forEach(bouton => {
   });
 });
 
-// ============================================
-// Navigation vers les sections
-// Chaque thème peut intercepter (ex. le jeu téléporte le joueur)
-// via sa méthode allerA(section) qui renvoie true si gérée.
-// ============================================
+/* Aller à une section.
+   Un thème peut le faire à sa façon : dans le jeu par exemple, ça ouvre le mode lecture.
+   Dans ce cas son allerA(section) rend true. */
 function allerASection(section) {
   const theme = modulesThemes[themeCourant];
   if (theme && theme.allerA && theme.allerA(section)) return;
@@ -233,15 +222,13 @@ document.addEventListener('click', (e) => {
   allerASection(lien.dataset.section || 'accueil');
 });
 
-// ============================================
-// Chargement des thèmes à la demande
-// ============================================
+// Charger un thème seulement quand on le demande
 const modulesThemes = {};
 const promessesFichiers = {};
 let themeCourant = null;
 let changementEnCours = null;
 
-// Appelé par chaque js/theme-*.js une fois chargé
+// chaque js/theme-*.js appelle cette fonction quand il est prêt
 function enregistrerTheme(nom, module) {
   modulesThemes[nom] = module;
 }
@@ -269,7 +256,7 @@ function chargerFichier(type, chemin) {
   return promessesFichiers[cle];
 }
 
-// Charge un script externe (bibliothèque CDN) une seule fois
+// une bibliothèque n'est chargée qu'une seule fois, même si on revient sur le thème
 function chargerBibliotheque(url) {
   return chargerFichier('js', url);
 }
@@ -288,8 +275,7 @@ function attendre(ms) {
   return new Promise(resoudre => window.setTimeout(resoudre, ms));
 }
 
-// ---------- Rideau de transition ----------
-// Durée de l'entrée du rideau pour chaque thème d'arrivée (voir commun.css)
+// Le temps que met le rideau à couvrir la page, pour chaque thème (voir commun.css)
 const DUREE_ENTREE_VOILE = { professionnel: 500, gaming: 520, personnel: 470 };
 let minuterieSortieVoile = null;
 
@@ -297,7 +283,7 @@ function preparerVoile(voile, nom) {
   voile.dataset.vers = nom;
   const pixels = voile.querySelector('.voile-pixels');
   if (pixels && !pixels.childElementCount) {
-    // 16 × 9 cases, chacune avec un délai au hasard : la page se pixellise
+    // 16 × 9 cases avec un départ au hasard, c'est ça qui donne l'effet pixel
     const fragment = document.createDocumentFragment();
     for (let i = 0; i < 144; i++) {
       const caseVoile = document.createElement('span');
@@ -347,7 +333,7 @@ async function appliquerTheme(nom, options = {}) {
 
     if (ancien && modulesThemes[ancien]?.demonter) modulesThemes[ancien].demonter();
 
-    // Seule la feuille du thème actif reste active
+    // j'éteins le style des deux autres thèmes
     document.querySelectorAll('link[data-fichier-theme]').forEach(lien => {
       lien.disabled = lien.dataset.fichierTheme !== FICHIERS_THEMES[nom].css;
     });
@@ -364,8 +350,8 @@ async function appliquerTheme(nom, options = {}) {
     majEtatEntete();
     rendrePiedPage();
 
-    // Fin du chargement et départ du rideau dans la même image :
-    // sinon l'animation d'entrée du rideau rejouerait un instant
+    /* je fais les deux en même temps,
+       sinon on revoyait un instant le rideau entrer */
     window.requestAnimationFrame(() => {
       ouvrirVoile(voile);
       document.body.classList.remove('chargement');
@@ -383,9 +369,7 @@ function themeSuivant() {
   return ORDRE_THEMES[(index + 1) % ORDRE_THEMES.length];
 }
 
-// ============================================
-// Footer (CV, réseaux, crédits) et bulle WhatsApp
-// ============================================
+// Le bas de page et le bouton WhatsApp
 const RESEAUX = [
   { cle: 'github', icone: 'fa-brands fa-github', nom: 'GitHub' },
   { cle: 'linkedin', icone: 'fa-brands fa-linkedin-in', nom: 'LinkedIn' },
@@ -402,7 +386,7 @@ function lienDemandeCv() {
   return `mailto:${donnees.liens.email}?subject=${encodeURIComponent(t('footer.cv-sujet'))}`;
 }
 
-// Bouton CV : téléchargement si le PDF existe, sinon demande par email
+// si mon CV est là on le télécharge, sinon le bouton permet de me le demander par mail
 function htmlBoutonCv(classe = 'bouton-action bouton-principal') {
   if (donnees.liens.cv) {
     return `<a href="${donnees.liens.cv}" download class="${classe} bouton-cv">
@@ -413,7 +397,7 @@ function htmlBoutonCv(classe = 'bouton-action bouton-principal') {
     <i class="fa-solid fa-file-lines" aria-hidden="true"></i> <span>${t('footer.cv-demande')}</span></a>`;
 }
 
-// Remplit chaque emplacement data-zone-cv="classes" posé par un thème
+// un thème pose data-zone-cv="classes" et ce code y met le bouton du CV
 function remplirZonesCv(racine = document) {
   racine.querySelectorAll('[data-zone-cv]').forEach(el => {
     el.innerHTML = htmlBoutonCv(el.dataset.zoneCv || undefined);
@@ -439,10 +423,9 @@ function rendrePiedPage() {
   document.getElementById('anneeCourante').textContent = new Date().getFullYear();
 }
 
-// ============================================
-// Formulaire de contact partagé (FormSubmit en AJAX)
-// Chaque thème construit son formulaire puis appelle brancherFormulaire.
-// ============================================
+/* Le formulaire de contact.
+   J'ai utilisé FormSubmit pour recevoir les messages par mail sans avoir de serveur.
+   Chaque thème dessine son formulaire puis appelle brancherFormulaire. */
 function brancherFormulaire(formulaire, statut, bouton) {
   formulaire.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -474,10 +457,8 @@ function brancherFormulaire(formulaire, statut, bouton) {
   });
 }
 
-// ============================================
-// Démarrage : langue et thème depuis l'URL (?lang=en&theme=gaming),
-// sinon la langue de la dernière visite et toujours le style professionnel.
-// ============================================
+/* Au démarrage je regarde l'adresse (?lang=en&theme=gaming).
+   Sinon je prends la langue de la dernière visite et toujours le style professionnel. */
 (function demarrer() {
   const parametres = new URLSearchParams(window.location.search);
   const langue = parametres.get('lang') || lirePreference('langue') || 'fr';

@@ -85,7 +85,7 @@
       return { x: this.joueur.x, y: this.joueur.y - 30 };
     },
 
-    /* ---------- Le joueur ---------- */
+    /* Le joueur */
     frapper(angle) {
       const j = this.joueur;
       if (this.mode !== 'jeu' || j.rechargeCoup > 0) return;
@@ -218,7 +218,7 @@
       });
     },
 
-    /* ---------- Les bugs ---------- */
+    /* Les bugs */
     blesser(e, degats, recul, a) {
       if (e.pv <= 0) return;
       e.pv -= degats;
@@ -438,8 +438,8 @@
       return null;
     },
 
-    /* ---------- Le Grand Bug ----------
-       Trois phases. À chaque fois : on charge un pylône, le bouclier casse, on frappe. */
+    /* Le Grand Bug, en trois phases.
+       À chaque fois : on charge un pylône, le bouclier casse, on frappe. */
     bossTouchable() { return this.boss.eveille && !this.boss.bouclier && !this.etat.bossVaincu; },
     murArene(x, y) {
       if (!this.boss.eveille || this.etat.bossVaincu) return false;

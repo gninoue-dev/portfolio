@@ -1,16 +1,13 @@
-/* ============================================
-   VARIABLES GLOBALES (partagées par tous les thèmes)
-   Chaque thème redéfinit les tokens du header et du footer
-   sous body[data-theme="..."] dans son propre fichier.
-   ============================================ */
+/* Le style partagé par les 3 thèmes.
+   Les couleurs du haut et du bas de page sont ici, et chaque thème les change dans son propre fichier. */
 :root{
   --accent-1: #0F5FB0;
   --accent-2: #3B9DE8;
   --accent-clair: #7FC1FF;
   --blanc: #FFFFFF;
 
-  /* Tokens du header / footer */
-  --entete-teinte: 6, 11, 22; /* en RGB pour la transparence */
+  /* les couleurs du haut et du bas de page */
+  --entete-teinte: 6, 11, 22; /* en RGB, comme ça je peux régler la transparence */
   --entete-texte: #C9D4E6;
   --entete-texte-fort: #FFFFFF;
   --entete-accent: var(--accent-clair);
@@ -60,7 +57,7 @@ button{ font: inherit; }
   }
 }
 
-/* Visible uniquement au clavier */
+/* on ne le voit que quand on navigue au clavier */
 .lien-evitement{
   position: fixed;
   top: 10px; left: 10px;
@@ -98,9 +95,7 @@ button{ font: inherit; }
   50%, 100%{ opacity: 0; }
 }
 
-/* ============================================
-   EN-TÊTE (HEADER) — commun à tous les thèmes
-   ============================================ */
+/* Le haut de page, le même pour tous les thèmes */
 .entete-site{
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -141,7 +136,7 @@ button{ font: inherit; }
   gap: 16px;
 }
 
-/* ---------- Logo ---------- */
+/* le logo */
 .logo{
   display: flex;
   align-items: center;
@@ -168,7 +163,7 @@ button{ font: inherit; }
   margin-right: 4px;
 }
 
-/* ---------- Bouton menu (mobile) ---------- */
+/* le bouton du menu sur téléphone */
 .bouton-menu{
   display: none;
   flex-direction: column;
@@ -194,7 +189,7 @@ button{ font: inherit; }
 .bouton-menu[aria-expanded="true"] span:nth-child(2){ opacity: 0; }
 .bouton-menu[aria-expanded="true"] span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
 
-/* ---------- Navigation ---------- */
+/* le menu */
 .nav-principale{
   display: flex;
   align-items: center;
@@ -241,7 +236,7 @@ button{ font: inherit; }
 .lien-nav:hover, .lien-nav.actif{ color: var(--entete-texte-fort); }
 .lien-nav:hover::after, .lien-nav.actif::after{ transform: scaleX(1); }
 
-/* ---------- Contrôles (langue / thème) ---------- */
+/* la langue et le thème */
 .controles-nav{
   display: flex;
   align-items: center;
@@ -331,9 +326,7 @@ button{ font: inherit; }
   background: var(--entete-accent);
 }
 
-/* ============================================
-   MOBILE (header/nav)
-   ============================================ */
+/* Le haut de page sur téléphone */
 @media (max-width: 960px){
   .bouton-menu{ display: flex; }
 
@@ -386,9 +379,7 @@ button{ font: inherit; }
   .logo{ font-size: .95rem; }
 }
 
-/* ============================================
-   BOUTONS UTILITAIRES
-   ============================================ */
+/* Les boutons */
 .bouton-action{
   display: inline-flex;
   align-items: center;
@@ -427,9 +418,7 @@ button{ font: inherit; }
   background: rgba(255,255,255,0.22);
 }
 
-/* ============================================
-   FOOTER — commun à tous les thèmes
-   ============================================ */
+/* Le bas de page */
 .pied-page{
   position: relative;
   background: rgb(var(--entete-teinte));
@@ -500,7 +489,7 @@ button{ font: inherit; }
   .pied-haut, .pied-milieu{ flex-direction: column; align-items: flex-start; }
 }
 
-/* ---------- Bulle flottante WhatsApp ---------- */
+/* le bouton WhatsApp qui flotte */
 .bulle-whatsapp{
   position: fixed;
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -535,13 +524,9 @@ body.menu-ouvert .bulle-whatsapp{ opacity: 0; pointer-events: none; }
   .bulle-whatsapp{ width: 52px; height: 52px; font-size: 1.45rem; right: 16px; }
 }
 
-/* ============================================
-   VOILE DE TRANSITION ENTRE THÈMES
-   ============================================ */
-/* Chaque thème d'arrivée a son propre rideau (data-vers) :
-   professionnel = volets qui glissent, gaming = pixels,
-   personnel = coup de pinceau manga. .visible = le rideau couvre
-   la page, .sortie = il s'en va en dévoilant le nouveau thème. */
+/* Le rideau quand on change de thème */
+/* Chaque thème a son rideau (data-vers) : des volets pour le professionnel, des pixels pour le gaming
+   et un coup de pinceau pour l'anime. Avec .visible il couvre la page, avec .sortie il s'en va. */
 .voile-theme{
   --voile-fond: #060B16;
   --voile-accent: #0F5FB0;
@@ -567,11 +552,11 @@ body.chargement .voile-theme{ visibility: visible; }
 .voile-pixels,
 .voile-onomatopee{ display: none; }
 
-/* Premier chargement : la page est couverte d'emblée, sans animation d'entrée */
+/* à la première ouverture la page est déjà couverte, pas besoin d'animation */
 body.chargement .voile-couche,
 body.chargement .voile-pixels span{ clip-path: none !important; transform: none !important; animation: none !important; }
 
-/* --- Professionnel : deux volets de gauche à droite --- */
+/* professionnel : deux volets qui passent de gauche à droite */
 .voile-theme.visible .voile-accent{ animation: voileVoletEntre .42s var(--transition) both; }
 .voile-theme.visible .voile-fond{ animation: voileVoletEntre .42s .07s var(--transition) both; }
 .voile-theme.sortie .voile-fond{ animation: voileVoletSort .5s var(--transition) both; }
@@ -579,7 +564,7 @@ body.chargement .voile-pixels span{ clip-path: none !important; transform: none 
 @keyframes voileVoletEntre{ from{ clip-path: inset(0 100% 0 0); } to{ clip-path: inset(0 0 0 0); } }
 @keyframes voileVoletSort{ from{ clip-path: inset(0 0 0 0); } to{ clip-path: inset(0 0 0 100%); } }
 
-/* --- Gaming : la page se pixellise --- */
+/* gaming : la page devient des pixels */
 .voile-theme[data-vers="gaming"] .voile-accent,
 .voile-theme[data-vers="gaming"] .voile-fond{ display: none; }
 .voile-theme[data-vers="gaming"] .voile-pixels{
@@ -594,7 +579,7 @@ body.chargement .voile-pixels span{ clip-path: none !important; transform: none 
 @keyframes voilePixelEntre{ to{ transform: scale(1.02); } }
 @keyframes voilePixelSort{ from{ transform: scale(1.02); } to{ transform: scale(0); } }
 
-/* --- Personnel : coup de pinceau en diagonale, trame et onomatopée --- */
+/* anime : un grand coup de pinceau et une onomatopée */
 .voile-theme[data-vers="personnel"] .voile-fond{
   background:
     radial-gradient(circle, rgba(255,255,255,.09) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
@@ -637,7 +622,7 @@ body.chargement .voile-pixels span{ clip-path: none !important; transform: none 
   animation: tourner .8s linear infinite;
   transition: opacity .2s;
 }
-/* Le chargeur n'apparaît que si le thème met du temps à arriver */
+/* le chargement ne s'affiche que si le thème met du temps */
 .voile-theme.visible .voile-chargeur{ opacity: 1; transition-delay: .6s; }
 body.chargement .voile-chargeur{ opacity: 1; transition: none; }
 @keyframes tourner{ to{ transform: rotate(360deg); } }
