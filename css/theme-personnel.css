@@ -1,9 +1,4 @@
-/* ============================================
-   THÈME STYLE PERSONNEL — "DEV : le manga"
-   Papier, encre et rouge (planches de manga) +
-   nuit cyberpunk (terminal, néon jaune acide, glitch).
-   Toutes les règles sont scopées sous body[data-theme="personnel"].
-   ============================================ */
+/* Thème personnel : papier, encre et rouge comme un manga, avec un peu de néon pour le côté cyberpunk. */
 @import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Share+Tech+Mono&display=swap');
 
 body[data-theme="personnel"]{
@@ -53,9 +48,10 @@ body[data-theme="personnel"] .bulle-whatsapp{ border-radius: 0; clip-path: polyg
 body[data-theme="personnel"] .bulle-whatsapp .anneau-pulse{ display: none; }
 body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: var(--perso-encre); }
 
-.perso-racine{ overflow-x: hidden; }
+/* clip et pas hidden : avec hidden les sections collées (sticky) ne marchent plus */
+.perso-racine{ overflow-x: clip; }
 
-/* ---------- Trame (points de manga) ---------- */
+/* Trame (points de manga) */
 .perso-papier{
   background-color: var(--perso-papier);
   background-image: radial-gradient(rgba(14,14,16,0.09) 1px, transparent 1.4px);
@@ -71,7 +67,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   background-size: 34px 34px;
 }
 
-/* ---------- Lignes de vitesse ---------- */
+/* Lignes de vitesse */
 .perso-vitesse{
   position: absolute;
   inset: -20%;
@@ -83,7 +79,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
 }
 .perso-nuit .perso-vitesse, .perso-case-sombre .perso-vitesse{ fill: #fff; opacity: .1; }
 
-/* ---------- Onomatopées et kanji décoratifs ---------- */
+/* Onomatopées et kanji décoratifs */
 .perso-onomatopee{
   position: absolute;
   z-index: 2;
@@ -111,9 +107,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   user-select: none;
 }
 
-/* ============================================
-   COUVERTURE
-   ============================================ */
+/* Couverture */
 .perso-couverture{
   position: relative;
   min-height: 100vh;
@@ -163,7 +157,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   margin: 0 0 16px;
   font-family: var(--perso-police-titre);
   font-weight: 400;
-  font-size: clamp(2.8rem, 8.4vw, 6.6rem);
+  font-size: clamp(2.6rem, 6.9vw, 6.2rem);
   line-height: .95;
   letter-spacing: -0.02em;
 }
@@ -204,7 +198,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   color: var(--perso-encre-2);
 }
 
-/* ---------- Terminal ---------- */
+/* Terminal */
 .perso-terminal{
   font-family: var(--perso-police-mono);
   color: #D9F9E0;
@@ -236,7 +230,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
 .perso-terminal-barre span:nth-child(2){ background: var(--perso-neon); }
 .perso-terminal-barre em{ margin-left: auto; font-style: normal; color: #8C8A84; font-size: .85rem; }
 
-/* ---------- Boutons ---------- */
+/* Boutons */
 .perso-actions{ display: flex; flex-wrap: wrap; gap: 14px; }
 .perso-bouton{
   display: inline-flex;
@@ -269,7 +263,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
 .perso-cv-contact .perso-bouton{ width: 100%; }
 .perso-bouton:disabled{ opacity: .7; cursor: progress; }
 
-/* ---------- Case photo ---------- */
+/* Case photo */
 .perso-case-photo{ position: relative; justify-self: center; width: min(400px, 82vw); }
 .perso-photo-cadre{
   position: relative;
@@ -297,7 +291,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   mask-image: linear-gradient(160deg, transparent 35%, #000 85%);
 }
 
-/* ---------- Bulles ---------- */
+/* Bulles */
 .perso-bulle{
   position: relative;
   margin: 0;
@@ -374,13 +368,11 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   .perso-defiler{ display: none; }
 }
 
-/* ============================================
-   CHAPITRES
-   ============================================ */
+/* Chapitres */
 .perso-chapitre{
   position: relative;
   padding: clamp(70px, 9vw, 120px) clamp(18px, 5vw, 64px);
-  overflow: hidden;
+  overflow: clip;
   scroll-margin-top: calc(var(--hauteur-entete) - 10px);
 }
 .perso-chapitre + .perso-chapitre{ border-top: 6px solid var(--perso-encre); }
@@ -454,9 +446,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
 }
 .perso-avec-observateur .perso-anime.visible{ opacity: 1; transform: none; }
 
-/* ============================================
-   PLANCHE À PROPOS
-   ============================================ */
+/* Planche à propos */
 .perso-planche{
   max-width: 1200px;
   margin: 0 auto;
@@ -497,7 +487,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   color: var(--perso-rouge);
 }
 
-/* ---------- Fiche personnage ---------- */
+/* Fiche personnage */
 .perso-fiche{
   background: var(--perso-encre);
   color: #EDE7DA;
@@ -554,9 +544,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   .perso-numero-chapitre{ width: 60px; height: 60px; font-size: 1.7rem; }
 }
 
-/* ============================================
-   COMPÉTENCES : terminal
-   ============================================ */
+/* Compétences : terminal */
 .perso-terminal-grand{
   position: relative;
   z-index: 1;
@@ -610,9 +598,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   .perso-liste-competences{ grid-template-columns: 1fr; }
 }
 
-/* ============================================
-   PROJETS : volumes de manga
-   ============================================ */
+/* Projets : volumes de manga */
 .perso-etagere{
   position: relative;
   max-width: 1200px;
@@ -749,9 +735,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
 .perso-lien-inactif{ color: var(--perso-gris); border-style: dashed; font-weight: 500; }
 .perso-lien-inactif:hover{ background: #fff; color: var(--perso-gris); }
 
-/* ============================================
-   CONTACT
-   ============================================ */
+/* Contact */
 .perso-contact{
   position: relative;
   z-index: 1;
@@ -829,9 +813,7 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   .perso-contact{ grid-template-columns: 1fr; }
 }
 
-/* ============================================
-   À SUIVRE
-   ============================================ */
+/* À suivre */
 .perso-a-suivre{
   position: relative;
   overflow: hidden;
@@ -873,3 +855,184 @@ body[data-theme="personnel"] ::selection{ background: var(--perso-neon); color: 
   .perso-glitch::before, .perso-glitch::after, .perso-competence{ animation: none; }
   .perso-volume{ transform: none; }
 }
+
+/* Le film d'anime qui s'ouvre sur la couverture */
+.perso-film{ display: none; }
+.perso-avec-film .perso-film{
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  pointer-events: none;
+}
+.perso-avec-film .perso-ouverture::after{ content: ""; display: block; height: 420vh; }
+.perso-film canvas{ position: absolute; inset: 0; width: 100%; height: 100%; }
+.perso-carton{
+  position: absolute;
+  left: clamp(18px, 6vw, 90px);
+  top: 19%;
+  max-width: min(12.5em, 88vw);
+  margin: 0;
+  padding: .1em .2em .2em;
+  font-family: var(--perso-police-titre);
+  font-size: clamp(1.7rem, 4.3vw, 4.2rem);
+  line-height: 1.16;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .16em var(--perso-encre);
+  clip-path: polygon(0% 0%, 0% 0%, -20% 100%, -20% 100%);
+}
+.perso-generique{
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(18px, 6vw, 90px) 8vh;
+  font-family: var(--perso-police-titre);
+  font-size: clamp(3.2rem, 14vw, 14rem);
+  line-height: .95;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .1em var(--perso-encre);
+}
+.perso-generique span{ opacity: 0; }
+.perso-generique span:last-child{ color: var(--perso-rouge); }
+
+@media (min-width: 1000px) and (min-height: 640px){
+  /* couverture et film dans la même case de grille : ils restent collés l'un sur l'autre */
+  .perso-avec-film .perso-ouverture{ display: grid; height: 620vh; align-items: start; }
+  .perso-avec-film .perso-ouverture::after{ display: none; }
+  .perso-avec-film .perso-ouverture > *{ grid-area: 1 / 1; position: sticky; top: 0; height: 100vh; min-height: 0; }
+}
+
+.perso-vitesse-page{ position: fixed; inset: -10%; width: 120%; height: 120%; z-index: 50; opacity: 0; }
+.perso-impact{
+  position: fixed;
+  z-index: 60;
+  font-family: var(--perso-police-titre);
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--perso-neon);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 8px var(--perso-encre);
+  pointer-events: none;
+}
+
+/* Les projets en « attaque » plein écran */
+.perso-attaques{ display: none; }
+.perso-avec-gsap .perso-attaques{
+  display: block;
+  height: 480vh;
+  margin: 0 calc(-1 * clamp(18px, 5vw, 64px)) 90px;
+}
+.perso-attaques-ecran{ position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.perso-attaque{
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: clamp(20px, 5vw, 80px);
+  padding: calc(var(--hauteur-entete) + 10px) clamp(18px, 6vw, 90px) 20px;
+  color: #fff;
+  background: var(--couleur-volume);
+  perspective: 1200px;
+  overflow: clip;
+}
+.perso-attaque.perso-volume-ia{ background: #5B21D6; }
+.perso-attaque.perso-volume-web{ background: #007A94; }
+.perso-attaque.perso-volume-outil{ background: #B85300; }
+.perso-attaque.perso-volume-jeu{ background: #C4123A; }
+.perso-attaque:nth-child(even) .perso-attaque-image{ order: 2; }
+.perso-attaque .perso-vitesse{ opacity: .3; }
+.perso-attaque-katakana{
+  position: absolute;
+  left: -4%;
+  bottom: -6%;
+  font-family: var(--perso-police-titre);
+  font-size: 34vw;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgba(14,14,16,.24);
+  pointer-events: none;
+}
+.perso-attaque-image{
+  position: relative;
+  border: 6px solid var(--perso-encre);
+  box-shadow: 14px 14px 0 var(--perso-encre);
+  background: var(--perso-encre);
+}
+.perso-attaque-image img{ display: block; width: 100%; height: auto; max-height: 66vh; object-fit: cover; object-position: left top; }
+.perso-attaque-texte{ position: relative; }
+.perso-attaque-texte h3{
+  margin: 0 0 18px;
+  font-family: var(--perso-police-titre);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 3.8rem);
+  line-height: 1.02;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .14em var(--perso-encre);
+  overflow-wrap: anywhere;
+}
+.perso-attaque-texte p{ margin: 0 0 24px; max-width: 46ch; font-size: clamp(1rem, 1.3vw, 1.2rem); font-weight: 500; line-height: 1.6; }
+
+/* Les talismans des compétences */
+.perso-sceaux{ display: none; }
+.perso-avec-gsap .perso-sceaux{
+  --rayon: min(470px, 62vw);
+  position: relative;
+  display: block;
+  height: 400px;
+  margin: 0 auto 60px;
+  perspective: 1300px;
+}
+.perso-sceaux-kanji{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--perso-police-titre);
+  font-size: 260px;
+  line-height: 1;
+  color: var(--perso-rouge);
+}
+.perso-anneau{ position: absolute; left: 50%; top: 24px; width: 0; height: 0; transform-style: preserve-3d; }
+.perso-anneau + .perso-anneau{ top: 222px; }
+.perso-talisman{
+  position: absolute;
+  left: -52px;
+  width: 104px;
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--perso-encre);
+  background: #fff;
+  border: 3px solid var(--perso-encre);
+  outline: 2px solid var(--perso-rouge);
+  outline-offset: -9px;
+  transform: rotateY(var(--angle)) translateZ(var(--rayon));
+}
+.perso-talisman i{ font-size: 2rem; color: var(--perso-rouge-sombre); }
+.perso-talisman b{ max-width: 80px; font-size: .84rem; line-height: 1.15; }
+
+@media (max-width: 900px){
+  .perso-attaque{ grid-template-columns: 1fr; align-content: center; gap: 30px; }
+  .perso-attaque:nth-child(even) .perso-attaque-image{ order: 0; }
+  .perso-attaque-image img{ max-height: 34vh; }
+  .perso-attaque-katakana{ font-size: 60vw; }
+}
+@media (max-width: 999px){
+  .perso-generique{ justify-content: flex-start; padding-top: 17vh; }
+}
+/* ces deux-là sont lourds à redessiner, donc je les garde sur leur propre calque */
+.perso-attaque .perso-vitesse, .perso-attaque-katakana{ will-change: transform; }

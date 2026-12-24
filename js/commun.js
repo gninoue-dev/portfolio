@@ -46,8 +46,9 @@ function t(cle, variables) {
 
 // Choisit la bonne langue dans un objet { fr, en } de donnees.js
 function tr(valeur) {
-  if (valeur && typeof valeur === 'object') return valeur[langueCourante] || valeur.fr || '';
-  return valeur || '';
+  const texte = (valeur && typeof valeur === 'object' ? valeur[langueCourante] || valeur.fr : valeur) || '';
+  // en français l'espace avant « : ? ! » ne doit pas se couper, sinon le signe se retrouve seul au début d'une ligne
+  return langueCourante === 'fr' ? texte.replace(/ ([:;?!»])/g, '\u00a0$1') : texte;
 }
 
 // Années d'expérience calculées depuis l'année de début (donnees.js)
