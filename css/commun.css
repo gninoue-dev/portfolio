@@ -543,8 +543,8 @@ body.menu-ouvert .bulle-whatsapp{ opacity: 0; pointer-events: none; }
    personnel = coup de pinceau manga. .visible = le rideau couvre
    la page, .sortie = il s'en va en dévoilant le nouveau thème. */
 .voile-theme{
-  --voile-fond: #060B16;
-  --voile-accent: #0F5FB0;
+  --voile-fond: #1743d8;
+  --voile-accent: #ffb71b;
   position: fixed;
   inset: 0;
   z-index: 2500;

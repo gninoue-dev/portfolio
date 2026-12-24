@@ -1,9 +1,5 @@
-// ============================================
-// L'ÎLE DES FRAGMENTS — Audio synthétisé (Web Audio)
-// Aucun fichier son : musique et effets générés en direct.
-// Coupé par défaut ; le contexte n'est créé qu'au premier
-// clic sur "Son", donc jamais de lecture automatique.
-// ============================================
+/* Les sons et la musique, fabriqués en direct avec Web Audio, donc aucun fichier à télécharger.
+   Le son reste coupé tant que la personne n'a pas cliqué dessus. */
 (function () {
   const JeuIle = window.JeuIle = window.JeuIle || {};
 
@@ -12,7 +8,8 @@
   // Suites d'accords (notes MIDI) par ambiance
   const AMBIANCES = {
     exploration: { accords: [[57, 64, 69, 72], [53, 60, 65, 69], [48, 55, 64, 67], [55, 62, 67, 71]], gamme: [69, 72, 74, 76, 79, 81, 84], tempo: 0.42, basse: false },
-    boss: { accords: [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 63], [45, 52, 57, 61]], gamme: [62, 65, 67, 69, 72, 74], tempo: 0.2, basse: true },
+    combat: { accords: [[57, 64, 69, 72], [55, 62, 67, 70], [53, 60, 65, 69], [52, 59, 64, 68]], gamme: [69, 72, 74, 76, 79], tempo: 0.21, basse: true, batterie: true },
+    boss: { accords: [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 63], [45, 52, 57, 61]], gamme: [62, 65, 67, 69, 72, 74], tempo: 0.18, basse: true, batterie: true },
     fin: { accords: [[60, 64, 67, 72], [65, 69, 72, 77], [57, 60, 64, 69], [67, 71, 74, 79]], gamme: [72, 74, 76, 79, 81, 84, 86], tempo: 0.3, basse: false }
   };
 
@@ -122,6 +119,12 @@
           const note = ambiance.gamme[Math.floor(Math.random() * ambiance.gamme.length)];
           this.pincement(frequence(note), temps, 0.6, 'sine', 0.09, true);
         }
+        // la percussion : un tam-tam grave sur les temps, un coup sec à contretemps
+        if (ambiance.batterie) {
+          const p = this.pasMusique % 8;
+          if (p === 0 || p === 3 || p === 6) this.tambour(temps, 95, 0.5);
+          if (p === 2 || p === 5 || p === 7) this.tambour(temps, 210, 0.22);
+        }
         this.pasMusique++;
         this.prochainTemps += ambiance.tempo;
       }
@@ -156,6 +159,17 @@
       if (avecEcho) gain.connect(this.echo);
       osc.start(debut);
       osc.stop(debut + duree + 0.05);
+    }
+
+    tambour(debut, f, volume) {
+      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+      osc.frequency.setValueAtTime(f * 1.7, debut);
+      osc.frequency.exponentialRampToValueAtTime(f, debut + 0.05);
+      gain.gain.setValueAtTime(volume, debut);
+      gain.gain.exponentialRampToValueAtTime(0.0001, debut + 0.2);
+      osc.connect(gain).connect(this.busMusique);
+      osc.start(debut);
+      osc.stop(debut + 0.22);
     }
 
     // ---------- Effets ----------
@@ -215,6 +229,30 @@
         case 'coup':
           this.bruit(0.25, 0.35, 900);
           this.ton(140, 0.25, 'sawtooth', 0.12, -90);
+          break;
+        case 'frappe':
+          this.bruit(0.12, 0.16, 5200);
+          this.ton(620, 0.1, 'triangle', 0.07, -380);
+          break;
+        case 'touche':
+          this.bruit(0.1, 0.32, 2600);
+          this.ton(190 + Math.random() * 60, 0.12, 'square', 0.1, -120);
+          break;
+        case 'eteint':
+          this.ton(330, 0.22, 'square', 0.07, 520);
+          this.bruit(0.18, 0.2, 3200);
+          break;
+        case 'esquive':
+          this.bruit(0.2, 0.14, 1800);
+          break;
+        case 'eclat':
+          this.ton(frequence(84 + Math.floor(Math.random() * 3) * 2), 0.09, 'sine', 0.09);
+          break;
+        case 'renvoi':
+          this.ton(880, 0.16, 'square', 0.08, 700);
+          break;
+        case 'chute':
+          [64, 60, 55, 48].forEach((n, i) => this.ton(frequence(n), 0.4, 'triangle', 0.14, 0, i * 0.14));
           break;
         case 'tir':
           this.ton(520, 0.18, 'square', 0.05, -300);

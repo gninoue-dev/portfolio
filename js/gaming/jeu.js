@@ -1,9 +1,5 @@
-// ============================================
-// L'ÎLE DES FRAGMENTS — Moteur du jeu
-// Boucle, entrées (clavier, souris, tactile), caméra,
-// éclairage dynamique, particules, progression et boss.
-// L'interface (HTML) est gérée par theme-gaming.js via "ui".
-// ============================================
+/* Le moteur de l'île : la boucle, les commandes, la caméra, l'éclairage et la progression.
+   Je dessine tout en petit puis j'agrandis, c'est ça qui garde les pixels bien nets. */
 (function () {
   const JeuIle = window.JeuIle = window.JeuIle || {};
   const { PALETTE, aleatoireGraine, creerCanevas, pixel, disque } = JeuIle;
@@ -11,9 +7,8 @@
   const VITESSE = 74;
   const VITESSE_COURSE = 118;
   const RAYON_JOUEUR = 4;
-  const OBSCURITE_DEPART = 0.9;
+  const OBSCURITE_DEPART = 0.82;
   const CLE_SAUVEGARDE = 'jeu';
-  const DUREE_CHARGE_PYLONE = 1.7;
 
   const TOUCHES = {
     ArrowUp: 'haut', KeyW: 'haut',
@@ -73,7 +68,9 @@
       this.obscuriteCible = OBSCURITE_DEPART;
       this.obscurite = OBSCURITE_DEPART;
 
+      this.preparerCombat();
       this.reinitialiserEtat(this.lireSauvegarde());
+      this.poserNids();
       this.camera = { x: this.joueur.x, y: this.joueur.y };
       this.creerLucioles();
       this.brancherEntrees();
@@ -87,9 +84,7 @@
       JeuIle.instance = this;
     }
 
-    // ============================================
     // État, sauvegarde
-    // ============================================
     reinitialiserEtat(sauvegarde) {
       const s = sauvegarde || {};
       this.etat = {
@@ -100,15 +95,22 @@
         zones: new Set(s.zones || []),
         succes: new Set(s.succes || []),
         tempsJeu: s.tempsJeu || 0,
+        // les anciennes sauvegardes ne connaissent pas les gardiens : si le Grand Bug est battu, eux aussi
+        reine: !!(s.reine || s.bossVaincu),
+        gardien: !!(s.gardien || s.bossVaincu),
+        eclats: s.eclats || 0,
+        ameliorations: s.ameliorations || [],
+        eteints: s.eteints || 0,
         touche: false
       };
       this.joueur = {
         x: this.monde.depart.x, y: this.monde.depart.y, vx: 0, vy: 0,
         direction: 'bas', pas: 0, invulnerable: 0, poussiere: 0
       };
+      this.viderCombat();
       this.boss = {
-        x: this.monde.centreArene.x, y: this.monde.centreArene.y - 8,
-        pv: 3, eveille: false, recharge: 2, degat: 0, phaseTir: 0
+        x: this.monde.centreArene.x, y: this.monde.centreArene.y - 8, phase: 0,
+        pv: 0, eveille: false, bouclier: true, attaque: null, recharge: 2, degat: 0
       };
       this.zoneCourante = null;
       this.audio.changerAmbiance(this.etat.bossVaincu ? 'fin' : 'exploration');
@@ -152,15 +154,20 @@
         bossVaincu: this.etat.bossVaincu,
         zones: [...this.etat.zones],
         succes: [...this.etat.succes],
-        tempsJeu: Math.round(this.etat.tempsJeu)
+        tempsJeu: Math.round(this.etat.tempsJeu),
+        reine: this.etat.reine,
+        gardien: this.etat.gardien,
+        eclats: this.etat.eclats,
+        ameliorations: this.etat.ameliorations,
+        eteints: this.etat.eteints
       }));
     }
 
     fragments() {
       return {
         histoire: this.etat.archiviste,
-        savoir: this.etat.orbes.size >= this.monde.orbes.length,
-        oeuvres: this.etat.steles.size >= this.monde.steles.length,
+        savoir: this.etat.reine,
+        oeuvres: this.etat.gardien,
         lien: this.etat.bossVaincu
       };
     }
@@ -175,7 +182,7 @@
     }
 
     majObscurite(immediat) {
-      this.obscuriteCible = this.etat.bossVaincu ? 0.12 : OBSCURITE_DEPART - this.nombreFragments() * 0.09;
+      this.obscuriteCible = this.etat.bossVaincu ? 0.12 : OBSCURITE_DEPART - this.nombreFragments() * 0.12;
       if (immediat) this.obscurite = this.obscuriteCible;
     }
 
@@ -187,14 +194,11 @@
       this.sauvegarder();
     }
 
-    // ============================================
     // Démarrage et modes
-    // ============================================
     commencer(nouvellePartie) {
       if (nouvellePartie) {
         ecrirePreference(CLE_SAUVEGARDE, '');
         this.reinitialiserEtat(null);
-        this.projectiles = [];
       }
       this.mode = 'jeu';
       this.majObscurite();
@@ -234,7 +238,13 @@
       this.affichage.focus({ preventScroll: true });
     }
 
+    // pour les petites scènes : si on quitte le jeu entre-temps, il ne se passe rien
+    plusTard(ms, suite) {
+      window.setTimeout(() => { if (!this.detruit) suite(); }, ms);
+    }
+
     detruire() {
+      this.detruit = true;
       cancelAnimationFrame(this.idAnimation);
       this.observateurTaille.disconnect();
       this.debrancherEntrees();
@@ -243,9 +253,7 @@
       if (JeuIle.instance === this) JeuIle.instance = null;
     }
 
-    // ============================================
     // Dimensions : rendu basse résolution agrandi (pixels nets)
-    // ============================================
     redimensionner() {
       const largeur = this.conteneur.clientWidth;
       const hauteur = this.conteneur.clientHeight;
@@ -264,9 +272,7 @@
       this.ctx.imageSmoothingEnabled = false;
     }
 
-    // ============================================
     // Entrées
-    // ============================================
     brancherEntrees() {
       this.surToucheBas = (e) => {
         if (e.target.closest && e.target.closest('input, textarea, select, button, a') && e.target !== this.affichage) return;
@@ -277,7 +283,13 @@
           e.preventDefault();
         } else if (e.key === 'Shift') {
           this.touches.add('course');
-        } else if (['KeyE', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) {
+          if (!e.repeat) this.esquiver();
+        } else if (e.code === 'Space' || e.code === 'KeyJ') {
+          e.preventDefault();
+          // Espace sert aussi à parler ou à lire, mais seulement si aucun bug n'est dans les parages
+          if (!e.repeat && e.code === 'Space' && this.objetProche && !this.ennemiProche(70)) this.action();
+          else if (!e.repeat) this.frapper();
+        } else if (['KeyE', 'Enter', 'NumpadEnter'].includes(e.code)) {
           e.preventDefault();
           if (!e.repeat) this.action();
         } else if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -305,7 +317,7 @@
       this.surPointeurBas = (e) => {
         if (this.mode !== 'jeu') return;
         this.affichage.setPointerCapture(e.pointerId);
-        this.pointeur = { id: e.pointerId, x0: e.offsetX, y0: e.offsetY, x: e.offsetX, y: e.offsetY, debut: performance.now(), glisse: false };
+        this.pointeur = { id: e.pointerId, x0: e.offsetX, y0: e.offsetY, x: e.offsetX, y: e.offsetY, souris: e.pointerType === 'mouse', glisse: false };
       };
       this.surPointeurDeplace = (e) => {
         const p = this.pointeur;
@@ -360,6 +372,10 @@
 
     clicMonde(xCss, yCss) {
       const point = this.ecranVersMonde(xCss, yCss);
+      if (this.ennemiProche(80) || this.ennemis.some(e => Math.hypot(e.x - point.x, e.y - 8 - point.y) < 18)) {
+        this.frapper(Math.atan2(point.y - (this.joueur.y - 6), point.x - this.joueur.x));
+        return;
+      }
       // clic sur un objet interactif : on s'y rend puis on interagit
       const objet = this.monde.objets.find(o => o.interaction && !o.interaction.auto &&
         Math.hypot(o.x - point.x, (o.y - 10) - point.y) < 18);
@@ -371,9 +387,7 @@
       this.emettre(point.x, point.y, 'repere', '255,255,255');
     }
 
-    // ============================================
     // Lucioles et particules
-    // ============================================
     creerLucioles() {
       const nombre = this.mouvementReduit ? 25 : 70;
       this.lucioles = Array.from({ length: nombre }, () => ({
@@ -402,13 +416,11 @@
       if (!this.mouvementReduit) this.secousse = Math.max(this.secousse, force);
     }
 
-    // ============================================
     // Boucle principale
-    // ============================================
     boucle(maintenant) {
       const dt = Math.min(0.05, (maintenant - this.dernierInstant) / 1000);
       this.dernierInstant = maintenant;
-      if (this.mode !== 'pause') this.mettreAJour(dt);
+      if (this.mode !== 'pause') this.mettreAJour(this.ralentir(dt));
       if (!this.conteneur.hidden) this.dessiner();
       this.idAnimation = requestAnimationFrame(this.boucle);
     }
@@ -420,11 +432,13 @@
         this.deplacerJoueur(dt);
         this.verifierZones();
         this.verifierInteractions(dt);
-        this.mettreAJourBoss(dt);
+        this.mettreAJourCombat(dt);
+      } else if (this.mode === 'mort') {
+        this.attendreReveil(dt);
       }
       this.mettreAJourCamera(dt);
       this.mettreAJourParticules(dt);
-      if (this.mode === 'titre') this.obscuriteCible = 0.74;
+      if (this.mode === 'titre') this.obscuriteCible = 0.6;
       this.obscurite += (this.obscuriteCible - this.obscurite) * Math.min(1, dt * (this.etat.bossVaincu ? 0.6 : 1.5));
       this.secousse = Math.max(0, this.secousse - dt * 18);
       this.flash = Math.max(0, this.flash - dt * 2.2);
@@ -462,6 +476,9 @@
       if (Math.abs(j.vx) < 0.5 && !dx) j.vx = 0;
       if (Math.abs(j.vy) < 0.5 && !dy) j.vy = 0;
 
+      if (longueur > 0.1) j.vise = Math.atan2(dy, dx);
+      this.elanEsquive(dt);
+
       const avantX = j.x, avantY = j.y;
       this.deplacer(j, j.vx * dt, j.vy * dt);
       const parcouru = Math.hypot(j.x - avantX, j.y - avantY);
@@ -484,11 +501,18 @@
     }
 
     deplacer(entite, dx, dy) {
-      if (!this.bloque(entite.x + dx, entite.y)) entite.x += dx;
-      if (!this.bloque(entite.x, entite.y + dy)) entite.y += dy;
+      // j'avance par petits pas : pendant une esquive on irait assez vite pour traverser un arbre
+      const pas = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 3));
+      const joueur = entite === this.joueur;
+      let libre = true;
+      for (let i = 0; i < pas; i++) {
+        if (!this.bloque(entite.x + dx / pas, entite.y, joueur)) entite.x += dx / pas; else libre = false;
+        if (!this.bloque(entite.x, entite.y + dy / pas, joueur)) entite.y += dy / pas; else libre = false;
+      }
+      return libre;
     }
 
-    bloque(x, y) {
+    bloque(x, y, joueur) {
       const { T, SOL } = this.monde;
       const r = RAYON_JOUEUR;
       for (const [cx, cy] of [[x - r, y - 2], [x + r, y - 2], [x - r, y + 2], [x + r, y + 2]]) {
@@ -497,7 +521,7 @@
       if (!this.domeOuvert()) {
         const d = Math.hypot(x - this.monde.centreArene.x, y - this.monde.centreArene.y);
         if (d < this.monde.rayonArene + r) {
-          if (this.cooldownDome <= 0 && this.mode === 'jeu') {
+          if (joueur && this.cooldownDome <= 0 && this.mode === 'jeu') {
             this.cooldownDome = 2.5;
             this.audio.jouer('refus');
             this.ui.toast(t('jeu.dome-ferme', { n: 3 - [this.fragments().histoire, this.fragments().savoir, this.fragments().oeuvres].filter(Boolean).length }), 'alerte');
@@ -506,6 +530,7 @@
           return true;
         }
       }
+      if (joueur && this.murArene(x, y)) return true;
       const tx = Math.floor(x / T), ty = Math.floor(y / T);
       for (let gy = ty - 1; gy <= ty + 1; gy++) {
         for (let gx = tx - 1; gx <= tx + 1; gx++) {
@@ -539,7 +564,6 @@
             this.sauvegarder();
             if (['village', 'foret', 'ruines', 'arene'].every(z => this.etat.zones.has(z))) this.debloquerSucces('explorateur');
           }
-          if (zone === 'arene' && this.domeOuvert() && !this.etat.bossVaincu && !this.boss.eveille) this.reveillerBoss();
         }
       }
     }
@@ -585,12 +609,14 @@
         const dejaFait = this.etat.archiviste;
         const pages = dejaFait
           ? ['jeu.archiviste-retour', 'apropos.p1', 'apropos.p2', 'apropos.p3']
-          : ['jeu.archiviste-1', 'jeu.archiviste-2', 'apropos.p1', 'apropos.p2', 'apropos.p3', 'jeu.archiviste-fin'];
+          : this.histoireDite ? ['jeu.archiviste-encore']
+            : ['jeu.archiviste-1', 'jeu.archiviste-2', 'apropos.p1', 'apropos.p2', 'apropos.p3', 'jeu.archiviste-attaque'];
+        if (this.vague) { this.rendreControle(); return; }
         this.ui.dialogue({ nom: 'jeu.nom-archiviste', portrait: 'archiviste', pages }, () => {
           if (!dejaFait) {
-            this.etat.archiviste = true;
-            this.obtenirFragment('histoire', objet.x, objet.y - 20);
+            this.histoireDite = true;
             this.debloquerSucces('bavard');
+            this.lancerVague();
           }
           this.rendreControle();
         });
@@ -610,7 +636,6 @@
         }
         this.ui.ouvrirProjet(objet.indice, this.etat.steles.size, this.monde.steles.length, () => {
           if (nouvelle && this.etat.steles.size === this.monde.steles.length) {
-            this.obtenirFragment('oeuvres', objet.x, objet.y - 20);
             this.debloquerSucces('archeologue');
           }
           this.rendreControle();
@@ -637,7 +662,6 @@
       }), 'orbe');
       this.sauvegarder();
       if (this.etat.orbes.size === this.monde.orbes.length) {
-        this.obtenirFragment('savoir', orbe.x, orbe.y);
         this.debloquerSucces('collectionneur');
       }
       this.majHud();
@@ -645,6 +669,7 @@
 
     obtenirFragment(cle, x, y) {
       this.audio.jouer('fragment');
+      this.soigner(99);
       this.secouer(3);
       for (let i = 0; i < (this.mouvementReduit ? 10 : 50); i++) this.emettre(x, y, 'etincelle', '255,243,176');
       this.majObscurite();
@@ -652,95 +677,13 @@
       this.ui.fragment(cle, this.nombreFragments());
       this.majHud();
       if (this.domeOuvert() && !this.etat.bossVaincu && cle !== 'lien') {
-        window.setTimeout(() => this.ui.toast(t('jeu.dome-ouvert'), 'fragment'), 2600);
+        this.plusTard(2600, () => this.ui.toast(t('jeu.dome-ouvert'), 'fragment'));
       }
-    }
-
-    // ============================================
-    // Le Grand Bug (boss)
-    // ============================================
-    reveillerBoss() {
-      this.boss.eveille = true;
-      this.etat.touche = false;
-      this.audio.changerAmbiance('boss');
-      this.bloquer();
-      this.ui.dialogue({ nom: 'jeu.nom-bug', portrait: 'bug', pages: ['jeu.bug-1', 'jeu.bug-2', 'jeu.bug-3'] }, () => {
-        this.ui.bossPv(this.boss.pv, 3);
-        this.rendreControle();
-      });
-    }
-
-    mettreAJourBoss(dt) {
-      const b = this.boss;
-      if (!b.eveille || this.etat.bossVaincu) return;
-      const j = this.joueur;
-      b.degat = Math.max(0, b.degat - dt);
-      // le bug dérive autour du centre
-      b.x = this.monde.centreArene.x + Math.sin(this.temps * 0.7) * 22;
-      b.y = this.monde.centreArene.y - 10 + Math.cos(this.temps * 0.9) * 12;
-
-      // tirs
-      b.recharge -= dt;
-      if (b.recharge <= 0) {
-        const phase = 3 - b.pv;
-        b.recharge = [1.9, 1.5, 1.15][phase] || 1.15;
-        const angle = Math.atan2(j.y - 6 - b.y, j.x - b.x);
-        const salve = phase === 0 ? [0] : phase === 1 ? [-0.25, 0.25] : [-0.4, 0, 0.4];
-        salve.forEach(ecart => this.projectiles.push({
-          x: b.x, y: b.y, vx: Math.cos(angle + ecart) * (52 + phase * 8), vy: Math.sin(angle + ecart) * (52 + phase * 8), vie: 4.5
-        }));
-        this.audio.jouer('tir');
-      }
-
-      // projectiles
-      this.projectiles = this.projectiles.filter(p => {
-        p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= dt;
-        if (Math.hypot(p.x - j.x, p.y - (j.y - 6)) < 7 && j.invulnerable <= 0) {
-          j.invulnerable = 1.3;
-          this.etat.touche = true;
-          const d = Math.hypot(p.vx, p.vy) || 1;
-          for (let i = 0; i < 6; i++) this.deplacer(j, p.vx / d * 4, p.vy / d * 4);
-          this.secouer(5);
-          this.flash = this.mouvementReduit ? 0 : 0.35;
-          this.audio.jouer('coup');
-          for (let i = 0; i < 14; i++) this.emettre(j.x, j.y - 6, 'etincelle', '255,61,154');
-          return false;
-        }
-        return p.vie > 0;
-      });
-
-      // charge des pylônes
-      this.monde.pylones.forEach(pylone => {
-        if (pylone.actif) return;
-        const proche = Math.hypot(pylone.x - j.x, pylone.y - j.y) < pylone.interaction.rayon;
-        if (proche) {
-          pylone.charge = Math.min(1, pylone.charge + dt / DUREE_CHARGE_PYLONE);
-          if (Math.floor(this.temps * 8) !== Math.floor((this.temps - dt) * 8)) this.audio.jouer('charge');
-          if (this.alea() < 0.5) this.emettre(pylone.x + (this.alea() - 0.5) * 10, pylone.y - 4, 'etincelle', '127,227,255');
-          if (pylone.charge >= 1) this.activerPylone(pylone);
-        }
-      });
-    }
-
-    activerPylone(pylone) {
-      pylone.actif = true;
-      pylone.sprite = this.sprites.pyloneActif;
-      pylone.lumiere.intensite = 0.9;
-      pylone.lumiere.couleur = '255,243,176';
-      this.boss.pv -= 1;
-      this.boss.degat = 0.6;
-      this.rayonPylone = { pylone, vie: 0.6 };
-      this.audio.jouer('pylone');
-      this.audio.jouer('boss-touche');
-      this.secouer(7);
-      this.flash = this.mouvementReduit ? 0 : 0.5;
-      for (let i = 0; i < 30; i++) this.emettre(this.boss.x, this.boss.y, 'explosion', i % 2 ? '255,61,154' : '61,242,255');
-      this.ui.bossPv(this.boss.pv, 3);
-      if (this.boss.pv <= 0) this.vaincreBoss();
     }
 
     vaincreBoss() {
       this.projectiles = [];
+      this.ennemis = [];
       this.etat.bossVaincu = true;
       this.mode = 'dialogue';
       this.ui.boutonAction(null);
@@ -752,14 +695,14 @@
       }
       this.monde.phare.sprite = this.sprites.phareAllume;
       this.monde.phare.lumiere.intensite = 1;
-      window.setTimeout(() => {
+      this.plusTard(900, () => {
         this.obtenirFragment('lien', this.monde.phare.x, this.monde.phare.y - 74);
         this.debloquerSucces('chasseur');
         if (!this.etat.touche) this.debloquerSucces('intouchable');
         if (this.etat.tempsJeu < 300) this.debloquerSucces('eclair');
         this.ui.bossPv(null);
-      }, 900);
-      window.setTimeout(() => this.ui.fin(this.statistiques(), () => this.rendreControle()), 3400);
+      });
+      this.plusTard(3400, () => this.ui.fin(this.statistiques(), () => this.rendreControle()));
     }
 
     statistiques() {
@@ -771,9 +714,7 @@
       };
     }
 
-    // ============================================
     // Caméra et particules
-    // ============================================
     mettreAJourCamera(dt) {
       const { T, LARGEUR, HAUTEUR } = this.monde;
       let cibleX, cibleY;
@@ -836,8 +777,10 @@
       });
     }
 
-    // Prochain objectif : la zone non terminée la plus proche
+    // Ce qui presse passe d'abord (un combat en cours), sinon la région non terminée la plus proche
     objectifCourant() {
+      const urgent = this.objectifUrgent();
+      if (urgent) return urgent;
       const f = this.fragments();
       const { ZONES, T } = this.monde;
       if (this.etat.bossVaincu) return { cle: 'jeu.objectif-fin', x: this.monde.phare.x, y: this.monde.phare.y - 20 };
@@ -860,9 +803,7 @@
       return restants[0];
     }
 
-    // ============================================
     // Rendu
-    // ============================================
     tamponLumiere(couleur) {
       if (!this.tamponsLumiere[couleur]) this.tamponsLumiere[couleur] = creerTamponLumiere(couleur);
       return this.tamponsLumiere[couleur];
@@ -880,6 +821,8 @@
       ctx.fillStyle = PALETTE.eauProfonde;
       ctx.fillRect(0, 0, this.vueL, this.vueH);
       ctx.drawImage(this.monde.sol, -camX, -camY);
+
+      this.dessinerVagues(ctx, camX, camY);
 
       // reflets de l'eau
       for (const r of this.monde.reflets) {
@@ -902,15 +845,18 @@
         if (o.type === 'orbe' && this.etat.orbes.has(o.indice)) continue;
         visibles.push(o);
       }
-      visibles.push({ type: 'joueur', x: this.joueur.x, y: this.joueur.y });
+      if (this.mode !== 'mort') visibles.push({ type: 'joueur', x: this.joueur.x, y: this.joueur.y });
+      this.ajouterHerbes(visibles, camX, camY);
+      for (const e of this.ennemis) visibles.push({ type: 'ennemi', x: e.x, y: e.y, e });
       if (this.boss.eveille && !this.etat.bossVaincu) visibles.push({ type: 'bug', x: this.boss.x, y: this.boss.y + 24 });
       visibles.sort((a, b) => a.y - b.y);
       for (const o of visibles) this.dessinerEntite(ctx, o, camX, camY);
 
-      // projectiles du bug
+      this.dessinerAuSol(ctx, camX, camY);
+      // projectiles
       for (const p of this.projectiles) {
         const x = Math.round(p.x - camX), y = Math.round(p.y - camY);
-        pixel(ctx, x - 2, y - 2, this.alea() < 0.5 ? PALETTE.bugRose : PALETTE.bugCyan, 5, 5);
+        pixel(ctx, x - 2, y - 2, p.renvoye ? PALETTE.lumiereChaude : this.alea() < 0.5 ? PALETTE.bugRose : PALETTE.bugCyan, 5, 5);
         pixel(ctx, x - 1, y - 1, '#ffffff', 3, 3);
       }
 
@@ -948,6 +894,7 @@
         ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
       ctx.globalAlpha = 1;
+      this.dessinerCoups(ctx, camX, camY);
       for (const p of this.particules) {
         if (p.type === 'poussiere' || p.type === 'repere') continue;
         const k = p.vie / p.vieMax;
@@ -1001,6 +948,8 @@
       const c = this.ctxAffichage;
       c.imageSmoothingEnabled = false;
       c.drawImage(this.tampon, 0, 0, this.vueL * this.echelle * this.ratio, this.vueH * this.echelle * this.ratio);
+      this.halo(c);
+      this.majCarte();
 
       this.positionnerInvite();
     }
@@ -1028,6 +977,15 @@
           JeuIle.dessinerJoueur(ctx, x, y, j.direction, j.enMarche ? j.pas : null, this.temps, j.invulnerable > 0);
           break;
         }
+        case 'ennemi':
+          this.dessinerEnnemi(ctx, o.e, x, y);
+          break;
+        case 'herbe':
+          this.dessinerHerbe(ctx, o, x, y);
+          break;
+        case 'arbre':
+          this.dessinerArbre(ctx, o, x, y);
+          break;
         case 'feu':
           JeuIle.dessinerFeu(ctx, x, y, this.temps);
           break;
@@ -1060,8 +1018,10 @@
         }
         case 'bug':
           JeuIle.dessinerBug(ctx, Math.round(this.boss.x - camX), Math.round(this.boss.y - camY), this.temps, this.joueur.x - camX, this.joueur.y - 8 - camY, this.boss.degat, this.alea);
+          this.dessinerBouclier(ctx, camX, camY);
           break;
         default:
+          if (o.ombre) JeuIle.ellipse(ctx, Math.round(x), Math.round(y - 1), o.ombre, Math.max(2, Math.round(o.ombre / 3)), 'rgba(5,4,20,.3)');
           if (o.sprite) ctx.drawImage(o.sprite, Math.round(x - o.ox), Math.round(y - o.oy));
           if (o.type === 'stele' && !this.etat.steles.has(o.indice) && this.zoneCourante === 'ruines') {
             pixel(ctx, x - 1, y - 34 + Math.round(Math.sin(this.temps * 4 + o.indice)), PALETTE.rune, 2, 2);
@@ -1083,7 +1043,7 @@
       const l = this.ctxLumiere;
       l.globalCompositeOperation = 'source-over';
       l.clearRect(0, 0, this.vueL, this.vueH);
-      l.fillStyle = `rgba(6,6,24,${this.obscurite})`;
+      l.fillStyle = `rgba(9,8,38,${this.obscurite})`;
       l.fillRect(0, 0, this.vueL, this.vueH);
       l.globalCompositeOperation = 'destination-out';
 
@@ -1091,7 +1051,7 @@
       const vacillement = 1 + Math.sin(this.temps * 13) * 0.03 + Math.sin(this.temps * 7.3) * 0.03;
       const lanterne = JeuIle.positionLanterne(this.joueur.x, this.joueur.y, this.joueur.direction);
       const rayonLanterne = (this.mode === 'titre' ? 46 : 84) * vacillement * (this.joueur.invulnerable > 0 ? 0.8 : 1);
-      sources.push({ x: lanterne.x, y: lanterne.y, r: rayonLanterne, couleur: '255,200,120', intensite: 1 });
+      if (this.mode !== 'mort') sources.push({ x: lanterne.x, y: lanterne.y, r: rayonLanterne, couleur: '255,200,120', intensite: 1 });
       for (const o of this.monde.objets) {
         if (!o.lumiere || !o.lumiere.intensite) continue;
         if (o.type === 'orbe' && this.etat.orbes.has(o.indice)) continue;
@@ -1101,7 +1061,8 @@
         sources.push({ x: o.x, y: ly, r: o.lumiere.r * scintille, couleur: o.lumiere.couleur, intensite: o.lumiere.intensite });
       }
       if (this.boss.eveille && !this.etat.bossVaincu) sources.push({ x: this.boss.x, y: this.boss.y, r: 50, couleur: '255,61,154', intensite: 0.8 });
-      for (const p of this.projectiles) sources.push({ x: p.x, y: p.y, r: 16, couleur: '255,61,154', intensite: 0.7 });
+      for (const p of this.projectiles) sources.push({ x: p.x, y: p.y, r: 16, couleur: p.renvoye ? '255,209,102' : '255,61,154', intensite: 0.7 });
+      this.lumieresCombat(sources);
       for (const p of this.particules) {
         if (p.type === 'explosion' && this.alea() < 0.2) sources.push({ x: p.x, y: p.y, r: 10, couleur: p.couleur, intensite: 0.5 * p.vie / p.vieMax });
       }

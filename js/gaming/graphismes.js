@@ -1,8 +1,4 @@
-// ============================================
-// L'ÎLE DES FRAGMENTS — Graphismes
-// Tout est dessiné en code (pixel art procédural) :
-// aucune image externe, aucun asset protégé.
-// ============================================
+/* Les dessins du jeu, faits pixel par pixel en code : pas d'image à charger, et rien à emprunter. */
 (function () {
   const JeuIle = window.JeuIle = window.JeuIle || {};
 
@@ -102,46 +98,60 @@
   }
   JeuIle.ellipse = ellipse;
 
-  // ---------- Arbres ----------
+  /* Les arbres : je remplis des boules de feuilles pixel par pixel. Chaque pixel prend un ton
+     selon son côté (la lumière vient d'en haut à gauche), avec un peu de hasard pour le côté feuillu. */
+  function masse(ctx, l, h, boules, tons, alea) {
+    const dans = (x, y) => boules.some(([bx, by, r]) => (x - bx) ** 2 + ((y - by) * 1.15) ** 2 < r * r);
+    for (let y = 0; y < h; y++) for (let x = 0; x < l; x++) {
+      if (!dans(x, y)) {
+        if (dans(x + 1, y) || dans(x - 1, y) || dans(x, y + 1) || dans(x, y - 1)) pixel(ctx, x, y, PALETTE.contour);
+        continue;
+      }
+      let lum = -2;
+      for (const [bx, by, r] of boules) {
+        const dx = (x - bx) / r, dy = (y - by) * 1.15 / r;
+        if (dx * dx + dy * dy < 1) lum = Math.max(lum, -dx * 0.55 - dy * 0.85 + Math.sin(x * 1.9 + y * 0.7) * 0.12);
+      }
+      const n = Math.floor((lum + 0.75 + (alea() - 0.5) * 0.45) / 1.6 * tons.length);
+      pixel(ctx, x, y, tons[Math.max(0, Math.min(tons.length - 1, n))]);
+    }
+  }
+  function tronc(ctx, x, y, l, h) {
+    pixel(ctx, x - 1, y, PALETTE.contour, l + 2, h); pixel(ctx, x - 3, y + h - 2, PALETTE.contour, l + 6, 2);
+    pixel(ctx, x, y, PALETTE.troncSombre, l, h - 1); pixel(ctx, x, y, PALETTE.tronc, Math.ceil(l / 2), h - 1);
+    pixel(ctx, x + 1, y + 2, '#7d5636', 1, h - 4);
+  }
+  const VERTS = [['#143a2b', '#1f5638', '#2f7544', '#479554', '#74b866'], ['#173b34', '#1f5a4a', '#2e7a5c', '#4a9c70', '#86c48a'], ['#2a3d1e', '#40602a', '#5d8236', '#86a648', '#b9c969']];
   function creerArbre(graine) {
     const alea = aleatoireGraine(graine);
-    const estSapin = alea() < 0.35;
-    return creerCanevas(32, 44, ctx => {
-      // tronc
-      pixel(ctx, 14, 30, PALETTE.troncSombre, 5, 11);
-      pixel(ctx, 15, 30, PALETTE.tronc, 3, 11);
-      pixel(ctx, 13, 40, PALETTE.troncSombre, 7, 1);
-      if (estSapin) {
-        const etages = [[16, 6, 4], [16, 12, 7], [16, 19, 10], [16, 26, 12]];
-        etages.forEach(([cx, haut, demi], i) => {
-          for (let y = 0; y < 9; y++) {
-            const l = Math.round((demi * (y + 1)) / 9);
-            pixel(ctx, cx - l - 1, haut + y, PALETTE.contour, l * 2 + 3, 1);
-          }
-          for (let y = 0; y < 8; y++) {
-            const l = Math.round((demi * (y + 1)) / 9);
-            pixel(ctx, cx - l, haut + y, i % 2 ? PALETTE.feuillage : PALETTE.feuillageSombre, l * 2 + 1, 1);
-            pixel(ctx, cx - l, haut + y, PALETTE.feuillageClair, Math.max(1, Math.floor(l * 0.6)), 1);
-          }
-        });
-      } else {
-        const touffes = [[16, 22, 11], [10, 18, 7], [22, 17, 7], [16, 12, 8]];
-        touffes.forEach(([x, y, r]) => disque(ctx, x, y, r + 1, PALETTE.contour));
-        touffes.forEach(([x, y, r]) => disque(ctx, x, y, r, PALETTE.feuillageSombre));
-        touffes.forEach(([x, y, r]) => disque(ctx, x - 1, y - 1, r - 2, PALETTE.feuillage));
-        touffes.forEach(([x, y, r]) => disque(ctx, x - 3, y - 3, Math.max(1, r - 6), PALETTE.feuillageClair));
-        const dansFeuillage = (x, y) => touffes.some(([tx, ty, r]) => (x - tx) ** 2 + (y - ty) ** 2 < (r - 1) ** 2);
-        for (let i = 0; i < 26; i++) {
-          const x = 6 + Math.floor(alea() * 20);
-          const y = 6 + Math.floor(alea() * 24);
-          if (dansFeuillage(x, y)) pixel(ctx, x, y, alea() < 0.5 ? PALETTE.feuillageClair : PALETTE.feuillageSombre);
-        }
-        // quelques fruits lumineux, pour la magie
-        if (alea() < 0.3) {
-          pixel(ctx, 9 + Math.floor(alea() * 14), 12 + Math.floor(alea() * 12), '#ffb3c7');
-          pixel(ctx, 9 + Math.floor(alea() * 14), 12 + Math.floor(alea() * 12), '#ffb3c7');
-        }
+    return creerCanevas(46, 60, ctx => {
+      tronc(ctx, 20, 38, 6, 20);
+      const boules = [[23, 28, 14], [13, 25 + alea() * 4, 9 + alea() * 2], [33, 24 + alea() * 4, 9 + alea() * 2], [21 + alea() * 5, 14, 10 + alea() * 2]];
+      masse(ctx, 46, 46, boules, VERTS[graine % 3], alea);
+      if (alea() < 0.35) for (let i = 0; i < 4; i++) { const x = 12 + alea() * 22, y = 14 + alea() * 20; pixel(ctx, x, y, '#ffb347', 2, 2); pixel(ctx, x, y, '#ffe0a3'); }
+    });
+  }
+  // un palmier pour les plages
+  function creerPalmier(graine) {
+    const alea = aleatoireGraine(graine);
+    return creerCanevas(46, 60, ctx => {
+      for (let i = 0; i < 38; i++) { const x = 23 + Math.sin(i / 38 * 1.4) * 5 - 4; pixel(ctx, x - 1, 57 - i, PALETTE.contour, 6, 1); pixel(ctx, x, 57 - i, i % 4 ? '#8a633f' : '#6b4a2c', 4, 1); pixel(ctx, x, 57 - i, '#b0835a', 1, 1); }
+      for (let k = 0; k < 9; k++) {
+        const a = -Math.PI + k / 8 * Math.PI + (alea() - 0.5) * 0.2, lg = 17 + alea() * 3;
+        for (let i = 0; i < lg; i++) { const x = 25 + Math.cos(a) * i, y = 19 + Math.sin(a) * i * 0.7 + i * i * 0.035; pixel(ctx, x - 1, y - 1, PALETTE.contour, 4, 5); }
+        for (let i = 0; i < lg; i++) { const x = 25 + Math.cos(a) * i, y = 19 + Math.sin(a) * i * 0.7 + i * i * 0.035; pixel(ctx, x, y, k % 2 ? '#3f8f4d' : '#2f7544', 2, 3); if (i % 2) pixel(ctx, x, y, '#86c46a'); }
       }
+      pixel(ctx, 23, 20, '#6b4a2c', 3, 3); pixel(ctx, 27, 21, '#8a633f', 3, 3);
+    });
+  }
+  // le baobab du camp et du village : gros tronc, petites touffes
+  function creerBaobab() {
+    const alea = aleatoireGraine(9);
+    return creerCanevas(84, 88, ctx => {
+      for (let y = 34; y < 87; y++) { const d = Math.round(13 + Math.max(0, y - 74) * 0.7 + Math.max(0, 44 - y) * 0.5); pixel(ctx, 42 - d - 1, y, PALETTE.contour, d * 2 + 2, 1); pixel(ctx, 42 - d, y, '#5e4632', d * 2, 1); pixel(ctx, 42 - d, y, '#8f6f4f', Math.round(d * 0.8), 1); pixel(ctx, 42 - d + 1, y, '#b08b63', 3, 1); }
+      for (let i = 0; i < 9; i++) pixel(ctx, 32 + alea() * 20, 46 + alea() * 28, '#46321f', 1, 6);
+      for (const [x, y] of [[18, 26], [30, 18], [54, 18], [66, 26]]) for (let i = 0; i < 20; i++) { const k = i / 20; pixel(ctx, 42 + (x - 42) * k - 2, 40 + (y - 40) * k, PALETTE.contour, 6, 3); pixel(ctx, 42 + (x - 42) * k - 1, 40 + (y - 40) * k, '#7a5c40', 4, 2); }
+      masse(ctx, 84, 44, [[16, 22, 12], [31, 13, 11], [53, 13, 11], [68, 22, 12], [42, 20, 9]], VERTS[2], alea);
     });
   }
 
@@ -156,39 +166,24 @@
     });
   }
 
-  // ---------- Maison du village ----------
+  // Les cases du village : mur rond en terre avec une frise peinte, toit de paille
   function creerMaison(variante) {
-    return creerCanevas(44, 46, ctx => {
-      const toit = variante % 2 ? PALETTE.toit : '#2f5d8a';
-      const toitClair = variante % 2 ? PALETTE.toitClair : '#4479ad';
-      const toitSombre = variante % 2 ? PALETTE.toitSombre : '#1f3f60';
-      // murs
-      pixel(ctx, 5, 22, PALETTE.contour, 34, 23);
-      pixel(ctx, 6, 23, PALETTE.mur, 32, 21);
-      for (let y = 26; y < 44; y += 4) pixel(ctx, 6, y, PALETTE.murSombre, 32, 1);
-      // toit en triangle
-      for (let y = 0; y < 18; y++) {
-        const demi = Math.round(4 + y * 1.25);
-        pixel(ctx, 22 - demi - 1, 6 + y, PALETTE.contour, demi * 2 + 2, 1);
-        pixel(ctx, 22 - demi, 6 + y, y % 3 === 2 ? toitSombre : toit, demi * 2, 1);
-        pixel(ctx, 22 - demi, 6 + y, toitClair, Math.max(1, Math.floor(demi * 0.5)), 1);
+    const alea = aleatoireGraine(60 + variante), frise = ['#ffb71b', '#e8f0ff', '#ff7a45'][variante];
+    return creerCanevas(52, 52, ctx => {
+      for (let y = 26; y < 50; y++) {
+        const d = y > 47 ? 17 : 18;
+        pixel(ctx, 26 - d - 1, y, PALETTE.contour, d * 2 + 2, 1);
+        for (let x = -d; x < d; x++) { const k = x / d; pixel(ctx, 26 + x, y, k < -0.45 ? '#c98f5c' : k < 0.35 ? '#b0774a' : k < 0.75 ? '#8f5d39' : '#6f4629'); }
       }
-      pixel(ctx, 1, 23, PALETTE.contour, 42, 2);
-      pixel(ctx, 2, 23, toitSombre, 40, 1);
-      // porte
-      pixel(ctx, 18, 32, PALETTE.contour, 9, 13);
-      pixel(ctx, 19, 33, PALETTE.troncSombre, 7, 12);
-      pixel(ctx, 24, 39, PALETTE.lumiereChaude, 1, 1);
-      // fenêtres éclairées
-      [[9, 29], [30, 29]].forEach(([x, y]) => {
-        pixel(ctx, x - 1, y - 1, PALETTE.contour, 7, 7);
-        pixel(ctx, x, y, PALETTE.lumiereChaude, 5, 5);
-        pixel(ctx, x + 2, y, PALETTE.murSombre, 1, 5);
-        pixel(ctx, x, y + 2, PALETTE.murSombre, 5, 1);
-      });
-      // cheminée
-      pixel(ctx, 30, 6, PALETTE.contour, 6, 9);
-      pixel(ctx, 31, 7, PALETTE.rocheSombre, 4, 8);
+      for (let x = -17; x < 17; x++) { const h = Math.abs((x + 34) % 6 - 3); pixel(ctx, 26 + x, 32 + h, frise); pixel(ctx, 26 + x, 45, x % 2 ? frise : '#6f4629'); }
+      pixel(ctx, 21, 35, PALETTE.contour, 10, 15); pixel(ctx, 22, 36, '#ffcf70', 8, 14); pixel(ctx, 22, 36, '#ff9d3c', 8, 3); pixel(ctx, 22, 44, '#ffe6a6', 8, 6);
+      for (let y = 0; y < 29; y++) {
+        const d = Math.round(2 + y * 0.82);
+        pixel(ctx, 26 - d - 1, 1 + y, PALETTE.contour, d * 2 + 2, 1);
+        for (let x = -d; x < d; x++) { const k = x / d; pixel(ctx, 26 + x, 1 + y, y % 7 === 6 ? '#7a5a2e' : alea() < 0.22 ? '#a37b3f' : k < -0.2 ? '#e0b765' : k < 0.4 ? '#c99c4e' : '#97712f'); }
+      }
+      for (let x = -25; x < 25; x += 2) pixel(ctx, 26 + x, 29, '#97712f', 1, 2 + Math.floor(alea() * 3));
+      pixel(ctx, 24, 0, PALETTE.contour, 4, 2);
     });
   }
 
@@ -303,6 +298,8 @@
   JeuIle.creerSprites = function () {
     return {
       arbres: Array.from({ length: 8 }, (_, i) => creerArbre(101 + i * 17)),
+      palmiers: Array.from({ length: 3 }, (_, i) => creerPalmier(31 + i)),
+      baobab: creerBaobab(),
       rochers: Array.from({ length: 3 }, (_, i) => creerRocher(7 + i)),
       maisons: [creerMaison(0), creerMaison(1), creerMaison(2)],
       puits: creerPuits(),

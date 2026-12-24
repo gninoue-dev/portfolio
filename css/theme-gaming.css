@@ -819,3 +819,31 @@ body[data-theme="gaming"] ::selection{ background: var(--jeu-rose); color: #fff;
 @media (prefers-reduced-motion: reduce){
   .jeu-lettre, .jeu-titre-actions .jeu-bouton-principal, .jeu-invite{ animation: none; }
 }
+
+/* ---------- Combat : cœurs, carte, boutons tactiles, choix ---------- */
+.jeu-vie{ display: flex; align-items: center; gap: 5px; font-size: 1.35rem; color: #ff4d6d; filter: drop-shadow(0 2px 0 #1a0a18); }
+.jeu-vie .vide{ color: #3a3160; }
+.jeu-lueur{ width: 92px; height: 9px; margin-left: 8px; background: #17122f; border: 2px solid #0a0820; }
+.jeu-lueur b{ display: block; height: 100%; background: var(--jeu-or); transition: width .25s; }
+.jeu-carte{ position: absolute; z-index: 14; top: 70px; right: 12px; width: 180px; height: 140px; image-rendering: pixelated; border: 2px solid var(--jeu-bordure); border-radius: 6px; opacity: .92; pointer-events: none; }
+.jeu-commandes{ position: absolute; z-index: 22; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; gap: 12px; }
+.jeu-commandes[hidden]{ display: none; }
+.jeu-commandes button{ width: 74px; height: 74px; padding: 0; font: 700 .95rem var(--jeu-police-ui); color: #fff; background: rgba(33,27,77,.88); border: 3px solid var(--jeu-cyan); border-radius: 50%; touch-action: none; }
+.jeu-commandes button:last-child{ width: 90px; height: 90px; color: #1a1230; background: var(--jeu-or); border-color: #fff3cf; }
+.jeu-commandes button:active{ transform: scale(.93); }
+.jeu-choix{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+.jeu-choix button{ display: grid; justify-items: center; align-content: start; gap: 8px; padding: 20px 12px; font: 1rem/1.35 var(--jeu-police-ui); color: var(--jeu-texte); background: var(--jeu-panneau-2); border: 2px solid var(--jeu-bordure); border-radius: 6px; cursor: pointer; }
+.jeu-choix button:is(:hover, :focus-visible){ border-color: var(--jeu-or); background: #2f2768; }
+.jeu-choix i{ font-size: 2rem; color: var(--jeu-or); }
+.jeu-choix strong{ font-size: 1.2rem; }
+@media (pointer: fine){ .jeu-commandes{ display: none; } }
+@media not (pointer: fine){
+  .jeu-bouton-action{ bottom: calc(126px + env(safe-area-inset-bottom, 0px)); min-width: 76px; height: 76px; }
+  .jeu-boss{ bottom: auto; top: 128px; }
+}
+@media (max-width: 640px){
+  .jeu-carte{ width: 108px; height: 84px; }
+  .jeu-hud{ max-width: calc(100% - 140px); }
+  .jeu-choix{ grid-template-columns: 1fr; }
+  .jeu-choix button{ padding: 12px; }
+}

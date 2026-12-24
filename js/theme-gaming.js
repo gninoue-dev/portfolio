@@ -1,11 +1,8 @@
-// ============================================
-// THÈME GAMING — "L'Île des Fragments"
-// Interface HTML du jeu (écran-titre, HUD, dialogues,
-// panneaux, pause, fin) et mode lecture.
-// Le moteur (js/gaming/*.js) est chargé à la demande.
-// ============================================
+/* Le thème gaming : L'Île des Fragments.
+   Ici je gère tout ce qui est en HTML autour du jeu (titre, cœurs, dialogues, pause, fin)
+   et le mode lecture. Le jeu lui-même est dans js/gaming, chargé seulement si on vient ici. */
 (function () {
-  const SCRIPTS_JEU = ['js/gaming/graphismes.js', 'js/gaming/monde.js', 'js/gaming/audio.js', 'js/gaming/jeu.js'];
+  const SCRIPTS_JEU = ['js/gaming/graphismes.js', 'js/gaming/monde.js', 'js/gaming/audio.js', 'js/gaming/jeu.js', 'js/gaming/combat.js', 'js/gaming/decor.js'];
   const FRAGMENTS = [
     { cle: 'histoire', icone: 'fa-solid fa-scroll' },
     { cle: 'savoir', icone: 'fa-solid fa-gem' },
@@ -20,7 +17,9 @@
     { cle: 'archeologue', icone: 'fa-solid fa-landmark' },
     { cle: 'chasseur', icone: 'fa-solid fa-bug' },
     { cle: 'intouchable', icone: 'fa-solid fa-shield-halved' },
-    { cle: 'eclair', icone: 'fa-solid fa-bolt' }
+    { cle: 'eclair', icone: 'fa-solid fa-bolt' },
+    { cle: 'nettoyeur', icone: 'fa-solid fa-broom' },
+    { cle: 'renvoi', icone: 'fa-solid fa-reply' }
   ];
   const ICONES_CATEGORIES = {
     jeu: 'fa-solid fa-gamepad', web: 'fa-solid fa-globe', ia: 'fa-solid fa-wand-magic-sparkles', outil: 'fa-solid fa-screwdriver-wrench',
@@ -39,15 +38,14 @@
 
   const $ = selecteur => zone.querySelector(selecteur);
 
-  // ============================================
   // Gabarit
-  // ============================================
   function gabarit() {
     return `
       <section id="accueil" class="jeu-scene" aria-labelledby="jeuTitre">
         <h1 class="visuellement-cache" id="jeuTitreCache" data-i18n="jeu.titre"></h1>
 
         <div class="jeu-hud" id="jeuHud" hidden>
+          <div class="jeu-vie" id="jeuVie" role="img"></div>
           <div class="jeu-hud-fragments" id="jeuFragments"></div>
           <p class="jeu-hud-objectif"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i> <span id="jeuObjectif"></span></p>
         </div>
@@ -73,7 +71,11 @@
         <div class="jeu-banniere" id="jeuBanniere" aria-hidden="true"><strong></strong><span></span></div>
         <div class="jeu-invite" id="jeuInvite" aria-hidden="true" hidden></div>
         <div class="jeu-joystick" id="jeuJoystick" aria-hidden="true" hidden><span></span></div>
+        <canvas class="jeu-carte" id="jeuCarte" width="72" height="56" aria-hidden="true" hidden></canvas>
         <button class="jeu-bouton-action" id="jeuBoutonAction" hidden></button>
+        <div class="jeu-commandes" id="jeuCommandes" hidden>
+          <button id="jeuEsquive" data-i18n="jeu.esquive"></button><button id="jeuFrapper" data-i18n="jeu.frapper"></button>
+        </div>
 
         <!-- Écran-titre -->
         <div class="jeu-ecran-titre" id="jeuEcranTitre">
@@ -128,9 +130,7 @@
     `;
   }
 
-  // ============================================
   // Écran-titre
-  // ============================================
   function rendreTitre() {
     const titre = $('#jeuTitre');
     let indice = 0;
@@ -159,13 +159,13 @@
     window.setTimeout(() => { if (zone) $('#jeuEcranTitre').hidden = true; }, 700);
     $('#jeuHud').hidden = false;
     $('#jeuBoutonPause').hidden = false;
+    $('#jeuCarte').hidden = false;
+    $('#jeuCommandes').hidden = false;
     jeu.commencer(nouvelle);
     ui.zone('camp');
   }
 
-  // ============================================
   // Interface appelée par le moteur
-  // ============================================
   const ui = {
     hud(etat) {
       dernierHud = etat;
@@ -176,6 +176,35 @@
         <span class="jeu-compteur" title="${t('jeu.orbes')}"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> ${etat.orbes}/${etat.totalOrbes}</span>
         <span class="jeu-compteur" title="${t('jeu.steles')}"><i class="fa-solid fa-monument" aria-hidden="true"></i> ${etat.steles}/${etat.totalSteles}</span>`;
       $('#jeuObjectif').textContent = etat.objectif ? t(etat.objectif) : '';
+    },
+
+    vie({ pv, max, progres }) {
+      const el = $('#jeuVie');
+      el.setAttribute('aria-label', t('jeu.vie', { n: pv, total: max }));
+      el.innerHTML = Array.from({ length: max }, (_, i) => `<i class="fa-solid fa-heart ${i < pv ? '' : 'vide'}"></i>`).join('') +
+        `<span class="jeu-lueur"><b style="width:${Math.round(progres * 100)}%"></b></span>`;
+    },
+
+    // la lanterne grandit : trois améliorations au hasard. Si on ferme sans choisir, je prends la première
+    choix(options, quandChoisi) {
+      const icones = { coeur: 'fa-heart', force: 'fa-fire', portee: 'fa-sun', vent: 'fa-wind', onde: 'fa-bullseye' };
+      let pris = options[0];
+      ouvrirModale(`
+        <h2 class="jeu-modale-titre" id="jeuModaleTitre">${t('jeu.niveau-titre')}</h2>
+        <p class="jeu-modale-texte">${t('jeu.niveau-texte')}</p>
+        <div class="jeu-choix">${options.map(o => `<button data-choix="${o}" data-fermer><i class="fa-solid ${icones[o]}" aria-hidden="true"></i><strong>${t(`jeu.am-${o}`)}</strong><span>${t(`jeu.am-${o}-desc`)}</span></button>`).join('')}</div>`,
+      () => quandChoisi(pris));
+      $('#jeuModaleBoite').addEventListener('click', e => { pris = e.target.closest('[data-choix]')?.dataset.choix || pris; }, true);
+    },
+
+    annonce(titre, sous) {
+      const banniere = $('#jeuBanniere');
+      banniere.querySelector('strong').textContent = t(titre);
+      banniere.querySelector('span').textContent = sous ? t(sous) : '';
+      banniere.classList.remove('visible');
+      void banniere.offsetWidth;
+      banniere.classList.add('visible');
+      annoncerLecteur(t(titre));
     },
 
     toast(texte, type = 'info') {
@@ -191,13 +220,7 @@
     },
 
     zone(nom) {
-      const banniere = $('#jeuBanniere');
-      banniere.querySelector('strong').textContent = t(`jeu.zone-${nom}`);
-      banniere.querySelector('span').textContent = t(`jeu.zone-${nom}-sous`);
-      banniere.classList.remove('visible');
-      void banniere.offsetWidth;
-      banniere.classList.add('visible');
-      annoncerLecteur(t(`jeu.zone-${nom}`));
+      this.annonce(`jeu.zone-${nom}`, `jeu.zone-${nom}-sous`);
     },
 
     fragment(cle, nombre) {
@@ -208,10 +231,11 @@
       this.toast(t('jeu.succes-debloque', { nom: t(`succes.${cle}`) }), 'succes');
     },
 
-    bossPv(pv, total) {
+    bossPv(pv, total, nom) {
       const barre = $('#jeuBoss');
       if (pv === null || pv === undefined) { barre.hidden = true; return; }
       barre.hidden = false;
+      if (nom) barre.querySelector('.jeu-boss-nom').textContent = t(nom);
       $('#jeuBossPv').style.width = `${(pv / total) * 100}%`;
     },
 
@@ -376,9 +400,7 @@
       </li>`).join('')}</ul>`;
   }
 
-  // ============================================
   // Dialogues (texte machine à écrire)
-  // ============================================
   function dessinerPortrait(type) {
     const canevas = $('#jeuPortrait');
     const ctx = canevas.getContext('2d');
@@ -457,9 +479,7 @@
     if (d.quandFini) d.quandFini();
   }
 
-  // ============================================
   // Modale (projet, pause, fin)
-  // ============================================
   function ouvrirModale(html, quandFerme) {
     // boîte neuve à chaque ouverture : aucun ancien écouteur ne subsiste
     const boite = document.createElement('div');
@@ -485,9 +505,7 @@
     if (executerRappel && rappel) rappel();
   }
 
-  // ============================================
   // Mode lecture : tout le contenu, sans jouer
-  // ============================================
   function rendreLecture() {
     const p = donnees.profil;
     const categories = [...new Set(donnees.competences.map(c => c.categorie))];
@@ -618,9 +636,7 @@
     $('#jeuBoutonLecture').focus({ preventScroll: true });
   }
 
-  // ============================================
   // Branchements
-  // ============================================
   function brancherInterface() {
     $('#jeuBoutonLecture').addEventListener('click', () => ouvrirLecture());
     $('#jeuTitreLecture').addEventListener('click', () => ouvrirLecture());
@@ -628,6 +644,9 @@
     $('#jeuBoutonSon').addEventListener('click', () => ui.basculerSon());
     $('#jeuBoutonPause').addEventListener('click', () => ui.ouvrirPause());
     $('#jeuBoutonAction').addEventListener('click', () => jeu && jeu.action());
+    // pointerdown et pas click : au doigt, le clic arrive trop tard pour un combat
+    $('#jeuFrapper').addEventListener('pointerdown', e => { e.preventDefault(); if (jeu) jeu.frapper(); });
+    $('#jeuEsquive').addEventListener('pointerdown', e => { e.preventDefault(); if (jeu) jeu.esquiver(); });
     $('#jeuDialogueSuivant').addEventListener('click', avancerDialogue);
 
     ecouteurClavierUi = (e) => {
@@ -672,6 +691,7 @@
     });
     rendreActionsTitre();
     jeu.majHud();
+    jeu.majVie();
     $('#jeuTitreActions .jeu-bouton-principal')?.focus({ preventScroll: true });
   }
 

@@ -91,11 +91,13 @@ const donnees = {
   // nom : texte simple ou { fr, en }
   // codeBientot : true si le code sera publié plus tard (au lieu de "Code privé")
   // vedette : true pour le projet phare (affiché en premier, avec un badge)
+  // dates : premier et dernier commit du dépôt, pour placer le clip sur la frise de l'accueil
   // lienTelechargement : page de téléchargement du logiciel (facultatif)
   // image : '' tant que la capture n'est pas fournie (RESSOURCES.md)
   projets: [
     {
       id: 'worldnime2d',
+      dates: ['2026-10-15', '2026-10-16'],
       nom: 'Worldnime2D',
       description: {
         fr: "Éditeur d'animation 2D par squelette, libre et open source, pour Windows et Linux : os, maillages, contraintes, skins, export et runtime Godot 4. Accompagné d'une formation vidéo de 22 leçons.",
@@ -112,6 +114,7 @@ const donnees = {
     },
     {
       id: 'chap-chap',
+      dates: ['2026-03-20', '2026-10-28'],
       nom: 'CHAP-CHAP',
       description: {
         fr: 'Marketplace e-commerce ivoirienne multi-vendeurs : catalogue, panier, commandes, espaces vendeur et administrateur, vitrine 3D.',
@@ -126,6 +129,7 @@ const donnees = {
     },
     {
       id: 'editsensei',
+      dates: ['2026-05-16', '2026-10-13'],
       nom: 'EditSensei AI',
       description: {
         fr: "Assistant IA pour Adobe After Effects : on décrit le montage en langage naturel, l'IA le traduit en actions dans le logiciel et dialogue avec le monteur pendant l'édition.",
@@ -140,6 +144,7 @@ const donnees = {
     },
     {
       id: 'tontina',
+      dates: ['2026-10-12', '2026-10-28'],
       nom: 'Tontina',
       description: {
         fr: 'Application web de gestion des tontines : membres, tirage au sort, cotisations en espèces ou en mobile money, pénalités, rappels et page publique de transparence.',
@@ -154,6 +159,7 @@ const donnees = {
     },
     {
       id: 'microservices',
+      dates: ['2026-12-02', '2026-12-09'],
       nom: { fr: 'Plateforme e-commerce en microservices', en: 'Microservices e-commerce platform' },
       description: {
         fr: "Projet universitaire mené en équipe : j'ai développé les services stock et notification, reliés au service commande par des messages RabbitMQ.",
@@ -168,6 +174,7 @@ const donnees = {
     },
     {
       id: 'lasespada',
+      dates: ['2026-05-07', '2026-12-23'],
       nom: 'Lasespada',
       description: {
         fr: "Détection de fraude à l'assurance, réalisée en équipe et en 2 jours : 2e place à un hackathon universitaire. J'ai développé le back-end.",
@@ -182,6 +189,7 @@ const donnees = {
     },
     {
       id: 'djoman',
+      dates: ['2026-05-19', '2026-10-11'],
       nom: 'DJOMAN',
       description: {
         fr: "Application Android d'organisation personnelle pensée pour l'Afrique : emploi du temps, habitudes, objectifs et minuteur de concentration, en français et en anglais. Nouvelle version de FocusFlow.",
@@ -196,6 +204,7 @@ const donnees = {
     },
     {
       id: 'stickerbridge',
+      dates: ['2026-11-18', '2026-11-22'],
       nom: 'StickerBridge',
       description: {
         fr: "Application Android qui transfère des packs de stickers entre Telegram et WhatsApp, y compris les stickers animés, et permet d'en créer à partir d'une photo ou d'une vidéo. Bientôt sur le Play Store.",
@@ -210,6 +219,7 @@ const donnees = {
     },
     {
       id: 'ethni-warriors',
+      dates: ['2026-10-23', '2026-12-23'],
       nom: 'Ethni Warriors',
       description: {
         fr: 'Jeu de combat 1 contre 1 pour mobile, en cours de développement.',
@@ -224,6 +234,7 @@ const donnees = {
     },
     {
       id: 'zaomon',
+      dates: ['2026-06-11', '2026-06-11'],
       nom: 'Zaomon',
       description: {
         fr: "Jeu d'action-plateforme en cours de développement : combos à trois coups et sprites pixel art retravaillés. L'histoire reste secrète jusqu'à la sortie.",
@@ -238,6 +249,7 @@ const donnees = {
     },
     {
       id: 'bot-trading',
+      dates: ['2026-09-10', '2026-12-23'],
       nom: { fr: 'Bot de trading', en: 'Trading bot' },
       description: {
         fr: "Une IA au choix (Claude, DeepSeek…) suit un plan de trading fixe sur l'or, les indices et les cryptos, sans clé API. Le plan est rejoué sur les prix réels depuis 2006, frais compris, et des freins codés limitent les pertes. Interface animée, compte fictif dès 50 $. Reste à l'essayer sur un vrai MetaTrader 5.",
@@ -252,6 +264,7 @@ const donnees = {
     },
     {
       id: 'fond-vivant',
+      dates: ['2026-10-23', '2026-10-23'],
       nom: 'Fond Vivant',
       description: {
         fr: "Fonds d'écran animés et diaporamas de photos pour Linux et Windows, fluides à 60 images par seconde et adaptés à la taille de l'écran.",
@@ -267,6 +280,7 @@ const donnees = {
     },
     {
       id: 'biblio-code',
+      dates: ['2026-10-11', '2026-10-28'],
       nom: 'biblio-code',
       description: {
         fr: 'Bibliothèque de modules réutilisables et testés : web, banque et fintech ivoirienne, Android, Godot et Python, avec une page de démonstration interactive.',
@@ -281,6 +295,7 @@ const donnees = {
     },
     {
       id: 'examsecure',
+      dates: ['2026-05-05', '2026-12-23'],
       nom: 'ExamSecure',
       description: {
         fr: "Mon projet web de fin de module en licence 2, réalisé en équipe avec Isaac, qui a créé les pages. Plateforme d'examens en ligne surveillés : création des sujets, temps limité, correction, notes et suivi des candidats en direct. Le visage est vérifié dans le navigateur, sans envoyer d'image.",
@@ -295,6 +310,7 @@ const donnees = {
     },
     {
       id: 'prad1',
+      dates: ['2026-12-23', '2026-12-23'],
       nom: 'TP PRAD 1',
       description: {
         fr: "Jeu de devinette client-serveur, réalisé en binôme avec Samouka Emmanuel : sockets TCP en Python et en C++, puis un serveur C++ multijoueur avec un WebSocket écrit à la main.",
@@ -309,6 +325,7 @@ const donnees = {
     },
     {
       id: 'gninou-food',
+      dates: ['2026-03-20', '2026-10-28'],
       nom: 'GNINOU-FOOD',
       description: {
         fr: "Site vitrine d'un fast-food ivoirien : menu, services et commande.",
@@ -323,6 +340,7 @@ const donnees = {
     },
     {
       id: 'gamerpg',
+      dates: ['2026-04-17', '2026-10-28'],
       nom: 'Donjon RPG',
       description: {
         fr: "Jeu de donjon en JavaScript : 10 étages, des niveaux, de l'équipement et deux boss, jouable dans le navigateur.",
@@ -337,6 +355,7 @@ const donnees = {
     },
     {
       id: 'snake',
+      dates: ['2026-04-13', '2026-10-28'],
       nom: 'gameSnake',
       description: {
         fr: 'Le jeu du serpent, réalisé pour le plaisir et pour progresser en JavaScript.',

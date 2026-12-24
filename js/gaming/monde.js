@@ -1,8 +1,5 @@
-// ============================================
-// L'ÎLE DES FRAGMENTS — Génération du monde
-// Île déterministe (même graine à chaque visite) :
-// relief, chemins, zones, objets et collisions.
-// ============================================
+/* Ici je fabrique l'île. Je pars toujours de la même graine, du coup la carte est identique à
+   chaque visite et je peux placer les régions à la main. */
 (function () {
   const JeuIle = window.JeuIle = window.JeuIle || {};
   const { PALETTE, aleatoireGraine, creerCanevas, pixel } = JeuIle;
@@ -125,10 +122,15 @@
     });
     reserver(36, 29, 3);
 
+    for (const [tx, ty] of [[32, 26], [9, 15]]) {
+      ajouter({ type: 'baobab', x: centre(tx), y: centre(ty), sprite: sprites.baobab, ox: 42, oy: 84, ombre: 24, solide: { r: 12 } });
+      reserver(tx, ty, 2);
+    }
+
     // Village (À propos)
     [[12, 10, 0], [20, 9, 1], [25, 14, 2]].forEach(([tx, ty, variante]) => {
       ajouter({
-        type: 'maison', x: centre(tx), y: centre(ty) + 6, sprite: sprites.maisons[variante], ox: 22, oy: 44,
+        type: 'maison', x: centre(tx), y: centre(ty) + 6, sprite: sprites.maisons[variante], ox: 26, oy: 50, ombre: 20,
         solide: { l: 36, h: 18 },
         lumiere: { r: 34, couleur: '255,200,110', intensite: 0.55, decalageY: -14 }
       });
@@ -235,13 +237,17 @@
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (tuile(x + dx, y + dy) === SOL.eau) voisinEau = true;
         if (voisinEau) continue;
         const dansForet = distance(x, y, ZONES.foret.x, ZONES.foret.y) < ZONES.foret.r + 3;
-        const probaArbre = sol === SOL.sable ? 0 : dansForet ? 0.62 : 0.13;
+        if (sol === SOL.sable && alea() < 0.16) {
+          ajouter({ type: 'arbre', x: centre(x), y: centre(y), sprite: sprites.palmiers[Math.floor(alea() * 3)], ox: 23, oy: 57, solide: { r: 3 } });
+          continue;
+        }
+        const probaArbre = sol === SOL.sable ? 0 : dansForet ? 0.5 : 0.13;
         const jx = Math.round((alea() - 0.5) * 4), jy = Math.round((alea() - 0.5) * 4);
         const tirage = alea();
         if (tirage < probaArbre) {
           ajouter({
             type: 'arbre', x: centre(x) + jx, y: centre(y) + jy, sprite: sprites.arbres[Math.floor(alea() * sprites.arbres.length)],
-            ox: 16, oy: 41, solide: { r: 4 }
+            ox: 23, oy: 57, solide: { r: 4 }
           });
         } else if (tirage < probaArbre + 0.025) {
           ajouter({
@@ -276,67 +282,84 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (dansCarte(x, y)) grilleSolides[index(x, y)].push(objet);
     });
 
-    // ---------- Pré-rendu du sol ----------
-    const sol = creerCanevas(LARGEUR * T, HAUTEUR * T, ctx => {
-      const aleaSol = aleatoireGraine(77);
-      const couleurs = {
-        [SOL.eau]: [PALETTE.eauProfonde, PALETTE.eau],
-        [SOL.sable]: [PALETTE.sable, PALETTE.sableOmbre],
-        [SOL.herbe]: [PALETTE.herbe, PALETTE.herbeSombre],
-        [SOL.chemin]: [PALETTE.chemin, PALETTE.cheminSombre],
-        [SOL.dalle]: [PALETTE.dalle, PALETTE.dalleSombre]
-      };
-      for (let y = 0; y < HAUTEUR; y++) {
-        for (let x = 0; x < LARGEUR; x++) {
-          const type = tuile(x, y);
-          const [base, ombre] = couleurs[type];
-          const px0 = x * T, py0 = y * T;
-          if (type === SOL.eau) {
-            // eau plus claire près des côtes
-            let pres = false;
-            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (tuile(x + dx, y + dy) !== SOL.eau) pres = true;
-            pixel(ctx, px0, py0, pres ? PALETTE.eau : PALETTE.eauProfonde, T, T);
-          } else if (type === SOL.dalle) {
-            pixel(ctx, px0, py0, base, T, T);
-            pixel(ctx, px0, py0 + T - 1, ombre, T, 1);
-            pixel(ctx, px0 + T - 1, py0, ombre, 1, T);
-            pixel(ctx, px0, py0, PALETTE.dalleClaire, T - 1, 1);
-            if (aleaSol() < 0.3) pixel(ctx, px0 + 3 + Math.floor(aleaSol() * 8), py0 + 4 + Math.floor(aleaSol() * 8), ombre, 4, 1);
-            if (aleaSol() < 0.25) pixel(ctx, px0 + 2 + Math.floor(aleaSol() * 10), py0 + 2 + Math.floor(aleaSol() * 10), PALETTE.herbeSombre, 2, 2);
-          } else {
-            pixel(ctx, px0, py0, base, T, T);
-            for (let i = 0; i < 7; i++) {
-              pixel(ctx, px0 + Math.floor(aleaSol() * T), py0 + Math.floor(aleaSol() * T), aleaSol() < 0.5 ? ombre : (type === SOL.herbe ? PALETTE.herbeClaire : type === SOL.chemin ? PALETTE.cheminClair : '#e6c991'), 1, aleaSol() < 0.5 ? 1 : 2);
-            }
-            if (type === SOL.herbe && aleaSol() < 0.08) {
-              const fx = px0 + 3 + Math.floor(aleaSol() * 10), fy = py0 + 3 + Math.floor(aleaSol() * 10);
-              const fleur = ['#ffd166', '#ff8fab', '#c39bff', '#ffffff'][Math.floor(aleaSol() * 4)];
-              pixel(ctx, fx, fy, fleur); pixel(ctx, fx + 2, fy + 1, fleur); pixel(ctx, fx + 1, fy + 3, fleur);
-            }
-          }
+    /* Le sol, dessiné une seule fois au chargement.
+       Avant, on voyait les carreaux de 16 pixels. Maintenant je décale un peu chaque point avec du
+       bruit avant de regarder sa tuile, du coup les côtes et les chemins ont des bords naturels. */
+    const L = LARGEUR * T, H = HAUTEUR * T;
+    const aleaSol = aleatoireGraine(77), b = creerBruit(aleatoireGraine(11), 64);
+    const types = new Uint8Array(L * H);
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < L; x += 2) {
+      let type = tuile(x >> 4, y >> 4);
+      if (type !== SOL.dalle) {
+        const jx = (b(x / 10, y / 10) - 0.5) * 13 + (b(x / 4 + 30, y / 4) - 0.5) * 4;
+        const jy = (b(x / 10 + 20, y / 10 + 9) - 0.5) * 13 + (b(x / 4, y / 4 + 30) - 0.5) * 4;
+        const autre = tuile((x + jx) >> 4, (y + jy) >> 4);
+        if (autre !== SOL.dalle) type = autre;
+      }
+      types[y * L + x] = types[y * L + x + 1] = types[(y + 1) * L + x] = types[(y + 1) * L + x + 1] = type;
+    }
+    // distance de chaque point d'eau à la terre : sert aux bandes de profondeur et aux vagues
+    const d = new Uint8Array(L * H);
+    for (let i = 0; i < d.length; i++) d[i] = types[i] ? 0 : 200;
+    for (let y = 1; y < H; y++) for (let x = 1; x < L - 1; x++) { const i = y * L + x; if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - L] + 1); }
+    for (let y = H - 2; y >= 0; y--) for (let x = L - 2; x > 0; x--) { const i = y * L + x; if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + L] + 1); }
+
+    const rvb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    const TONS = {
+      eau: ['#4fb3bf', '#2f8fa8', '#216f93', '#195278', '#123c60', '#0d2c4c'].map(rvb),
+      [SOL.sable]: ['#b48f58', '#cba768', '#dcbc80', '#ead09a'].map(rvb),
+      [SOL.herbe]: ['#28593b', '#336b42', '#41804b', '#559757'].map(rvb),
+      [SOL.chemin]: ['#6a4c30', '#80603e', '#96744b', '#ab895b'].map(rvb),
+      [SOL.dalle]: ['#4f5566', '#606779', '#737b90', '#8a92a6'].map(rvb)
+    };
+    const herbes = [], ecumes = [];
+    const sol = creerCanevas(L, H, ctx => {
+      const image = ctx.createImageData(L, H), px = image.data;
+      for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) {
+        const i = y * L + x, type = types[i], trame = ((x + y) & 1) * 0.35 + ((x * 7 + y * 3) % 5) * 0.06;
+        let c;
+        if (type === SOL.eau) {
+          const p = [5, 13, 24, 42, 70].findIndex(s => d[i] + (b(x / 12, y / 12) - 0.5) * 12 + trame * 5 < s);
+          c = TONS.eau[p < 0 ? 5 : p];
+        } else {
+          let n = b(x / 34, y / 34) * 2.1 + b(x / 9, y / 9) * 1.2 + trame - 0.05 + (aleaSol() < 0.05 ? 1 : 0);
+          const dessous = types[Math.min(H - 1, y + 2) * L + x], dessus = types[Math.max(0, y - 3) * L + x];
+          if (type === SOL.herbe && dessous !== SOL.herbe && dessous !== SOL.dalle) n = 0;        // petit talus
+          if (type !== SOL.herbe && type !== SOL.dalle && dessus === SOL.herbe) n -= 1.3;          // et son ombre
+          if (type === SOL.sable && dessous === SOL.eau) n = 0;
+          c = TONS[type][Math.max(0, Math.min(3, Math.floor(n)))];
+        }
+        px[i * 4] = c[0]; px[i * 4 + 1] = c[1]; px[i * 4 + 2] = c[2]; px[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      for (let y = 0; y < HAUTEUR; y++) for (let x = 0; x < LARGEUR; x++) {
+        const type = tuile(x, y), x0 = x * T, y0 = y * T;
+        if (type === SOL.dalle) {
+          pixel(ctx, x0, y0 + T - 1, PALETTE.dalleSombre, T, 1); pixel(ctx, x0 + T - 1, y0, PALETTE.dalleSombre, 1, T); pixel(ctx, x0, y0, PALETTE.dalleClaire, T - 1, 1);
+          if (aleaSol() < 0.35) { let fx = x0 + 3 + aleaSol() * 6, fy = y0 + 3; for (let k = 0; k < 7; k++) { pixel(ctx, fx, fy + k, PALETTE.dalleSombre); fx += aleaSol() * 2 - 0.7; } }
+          if (aleaSol() < 0.25) pixel(ctx, x0 + aleaSol() * 11, y0 + aleaSol() * 11, '#41804b', 4, 3);
+        } else if (type === SOL.chemin && aleaSol() < 0.3) {
+          const cx = x0 + aleaSol() * 12, cy = y0 + aleaSol() * 12; pixel(ctx, cx, cy, '#5c4129', 3, 2); pixel(ctx, cx, cy - 1, '#c2a276', 2, 1);
         }
       }
-      // transitions : bord herbe dentelé et écume
-      for (let y = 0; y < HAUTEUR; y++) {
-        for (let x = 0; x < LARGEUR; x++) {
-          const type = tuile(x, y);
-          const px0 = x * T, py0 = y * T;
-          if (type === SOL.herbe || type === SOL.chemin) {
-            if (tuile(x, y + 1) === SOL.sable) for (let i = 0; i < T; i += 2) pixel(ctx, px0 + i, py0 + T, PALETTE.herbeSombre, 2, 1 + (i * 7 % 3));
-            if (tuile(x, y - 1) === SOL.sable) for (let i = 0; i < T; i += 3) pixel(ctx, px0 + i, py0 - 1, PALETTE.herbe, 2, 1);
-          }
-          if (type !== SOL.eau) {
-            if (tuile(x, y + 1) === SOL.eau) {
-              pixel(ctx, px0, py0 + T, PALETTE.sableOmbre, T, 2);
-              pixel(ctx, px0, py0 + T + 2, PALETTE.ecume, T, 1);
-            }
-            if (tuile(x, y - 1) === SOL.eau) pixel(ctx, px0, py0 - 1, PALETTE.ecume, T, 1);
-            if (tuile(x - 1, y) === SOL.eau) pixel(ctx, px0 - 1, py0, PALETTE.ecume, 1, T);
-            if (tuile(x + 1, y) === SOL.eau) pixel(ctx, px0 + T, py0, PALETTE.ecume, 1, T);
-          }
-        }
+      for (let k = 0; k < 520; k++) {
+        const x = Math.floor(aleaSol() * (L - 6)) + 2, y = Math.floor(aleaSol() * (H - 6)) + 2;
+        if (types[y * L + x] !== SOL.herbe) continue;
+        const f = ['#ffd166', '#ff8fab', '#d6b8ff', '#ffffff'][k % 4];
+        pixel(ctx, x - 1, y, f, 3, 1); pixel(ctx, x, y - 1, f, 1, 3); pixel(ctx, x, y, '#ff9d3c');
       }
     });
+    for (let k = 0; k < 5200; k++) {
+      const x = Math.floor(aleaSol() * (L - 8)) + 4, y = Math.floor(aleaSol() * (H - 8)) + 6;
+      if (types[y * L + x] !== SOL.herbe || types[(y + 2) * L + x] !== SOL.herbe || b(x / 26 + 7, y / 26) < 0.42) continue;
+      const sec = b(x / 50, y / 50 + 4) > 0.62;
+      herbes.push({ type: 'herbe', x, y, h: 5 + Math.floor(aleaSol() * 4), c: sec ? '#5d8236' : '#2f7544', clair: sec ? '#b9c969' : '#6fb562' });
+    }
+    // trois bandes d'écume, affichées l'une après l'autre pour faire les vagues
+    for (const loin of [2, 6, 10]) ecumes.push(creerCanevas(L, H, ctx => {
+      ctx.fillStyle = '#d9f6ff';
+      for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) if ((d[y * L + x] === loin || d[y * L + x] === loin + 1) && b(x / 7 + loin * 9, y / 7) > 0.3 + loin * 0.02) ctx.fillRect(x, y, 1, 1);
+    }));
 
     // Tuiles d'eau visibles depuis la terre (pour l'animation des reflets)
     const reflets = [];
@@ -346,7 +369,7 @@
     }
 
     return {
-      T, LARGEUR, HAUTEUR, SOL, ZONES, tuiles, tuile, objets, grilleSolides, sol, reflets,
+      T, LARGEUR, HAUTEUR, SOL, ZONES, tuiles, tuile, objets, grilleSolides, sol, reflets, herbes, ecumes,
       feu, archiviste, orbes, steles, pylones, phare,
       depart: { x: centre(36), y: centre(31) + 4 },
       centreArene: { x: centre(ZONES.arene.x), y: centre(ZONES.arene.y) },
