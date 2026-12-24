@@ -33,6 +33,15 @@ function ecrirePreference(cle, valeur) {
   }
 }
 
+/* Le portfolio doit toujours s'ouvrir sur le style professionnel. Je garde quand même le thème
+   le temps de l'onglet, comme ça si on actualise la page pendant le jeu on ne le perd pas. */
+function lireThemeOnglet() {
+  try { return window.sessionStorage.getItem('portfolio.theme'); } catch (erreur) { return null; }
+}
+function garderThemeOnglet(nom) {
+  try { window.sessionStorage.setItem('portfolio.theme', nom); } catch (erreur) { /* stockage bloqué : tant pis, on continue */ }
+}
+
 // ============================================
 // Traduction
 // ============================================
@@ -345,7 +354,7 @@ async function appliquerTheme(nom, options = {}) {
 
     themeCourant = nom;
     document.body.dataset.theme = nom;
-    ecrirePreference('theme', nom);
+    garderThemeOnglet(nom);
     zone.innerHTML = '';
     window.scrollTo(0, 0);
 
@@ -467,12 +476,12 @@ function brancherFormulaire(formulaire, statut, bouton) {
 
 // ============================================
 // Démarrage : langue et thème depuis l'URL (?lang=en&theme=gaming),
-// sinon depuis la dernière visite, sinon FR + Professionnel.
+// sinon la langue de la dernière visite et toujours le style professionnel.
 // ============================================
 (function demarrer() {
   const parametres = new URLSearchParams(window.location.search);
   const langue = parametres.get('lang') || lirePreference('langue') || 'fr';
-  const theme = parametres.get('theme') || lirePreference('theme') || 'professionnel';
+  const theme = parametres.get('theme') || lireThemeOnglet() || 'professionnel';
 
   appliquerLangue(langue);
   appliquerTheme(theme);
