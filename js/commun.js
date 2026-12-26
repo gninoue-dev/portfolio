@@ -206,7 +206,10 @@ function allerASection(section) {
   if (theme && theme.allerA && theme.allerA(section)) return;
   const cible = document.getElementById(section);
   if (cible) {
-    cible.scrollIntoView({ behavior: mouvementReduit.matches ? 'auto' : 'smooth' });
+    const behavior = mouvementReduit.matches ? 'auto' : 'smooth';
+    // l'accueil peut rester collé à l'écran pendant le film, donc pour lui je remonte vraiment tout en haut
+    if (section === 'accueil') window.scrollTo({ top: 0, behavior });
+    else cible.scrollIntoView({ behavior });
     if (!cible.hasAttribute('tabindex')) cible.setAttribute('tabindex', '-1');
     cible.focus({ preventScroll: true });
   } else {

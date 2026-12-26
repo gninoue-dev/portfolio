@@ -482,14 +482,15 @@ window.creerFilmAnime = function (canvas) {
   let qualite = 1, pret = false;
   function dimensionner() {
     // un peu en dessous de la taille de l'écran : ça ne se voit pas et ça va beaucoup plus vite
-    const echelle = Math.min(1, 1200 / canvas.clientWidth) * Math.min(devicePixelRatio || 1, 1.25) * qualite;
+    // (je compare avec les vrais pixels, sinon c'était flou quand le navigateur est dézoomé)
+    const echelle = Math.min(devicePixelRatio || 1, 1.25, 1280 / canvas.clientWidth) * qualite;
     canvas.width = Math.max(2, Math.round(canvas.clientWidth * echelle));
     canvas.height = Math.max(2, Math.round(canvas.clientHeight * echelle));
     toile.width = canvas.width;
     toile.height = canvas.height;
     gl.viewport(0, 0, canvas.width, canvas.height);
     pret = false;
-    etat.trame = 6 * echelle;
+    etat.trame = Math.max(5, 6 * echelle);   // en dessous de 5 pixels les points deviennent de la bouillie
   }
 
   let image = 0, avant = 0, retard = 0, numero = 0;

@@ -373,7 +373,7 @@
       console.warn('Film indisponible :', erreur.message);
     }
     if (!film) { racine()?.classList.remove('perso-avec-film'); return; }
-    guetteurFilm = new IntersectionObserver(([e]) => film?.marche(e.isIntersecting));
+    guetteurFilm = new IntersectionObserver(entrees => film?.marche(entrees.at(-1).isIntersecting));
     guetteurFilm.observe($('.perso-ouverture'));
     window.addEventListener('resize', film.dimensionner);
   }

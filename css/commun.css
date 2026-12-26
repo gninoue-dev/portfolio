@@ -28,7 +28,9 @@
 }
 
 *, *::before, *::after{ box-sizing: border-box; }
-html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* pas de scroll-behavior: smooth ici : GSAP remonte la page pour mesurer les positions, et avec le défilement
+   doux il mesurait trop tôt, donc les animations restaient bloquées. Le menu fait son défilement doux en JS. */
+html{ -webkit-text-size-adjust: 100%; }
 body{
   margin: 0;
   font-family: var(--police-texte);
@@ -49,7 +51,6 @@ button{ font: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce){
-  html{ scroll-behavior: auto; }
   *, *::before, *::after{
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
